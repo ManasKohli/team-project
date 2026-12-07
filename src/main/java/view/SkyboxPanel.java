@@ -4,16 +4,20 @@ import interface_adapter.change_skybox.ChangeSkyboxController;
 import interface_adapter.change_skybox.SkyboxState;
 import interface_adapter.change_skybox.SkyboxViewModel;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import java.awt.FlowLayout;
+import java.awt.BorderLayout;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-/** A sky picker and a Random button. Shows whatever sky the view model says is selected. */
+/**
+ * A sky picker and a Random button, stacked to fit the left panel.
+ * Shows whatever sky the view model says is selected.
+ */
 final class SkyboxPanel extends JPanel {
     private final JComboBox<String> choices = new JComboBox<>();
     private final JButton random = new JButton("Random sky");
@@ -25,11 +29,14 @@ final class SkyboxPanel extends JPanel {
 
     SkyboxPanel(ChangeSkyboxController controller, SkyboxViewModel viewModel,
                 SkyTextureSource textures, Consumer<Skybox> showSky) {
-        super(new FlowLayout(FlowLayout.RIGHT, 8, 7));
+        super(new BorderLayout(0, 6));
+        setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
         this.textures = Objects.requireNonNull(textures, "textures");
         this.showSky = Objects.requireNonNull(showSky, "showSky");
+        // Sky names are long; keep the box narrow so it fits the left panel. The open list still shows full names.
+        choices.setPrototypeDisplayValue("Sky 00");
 
-        JLabel label = new JLabel("Sky:");
+        JLabel label = new JLabel("Sky");
         label.setLabelFor(choices);
         choices.getAccessibleContext().setAccessibleName("Sky");
         random.getAccessibleContext().setAccessibleName("Random sky");
@@ -40,9 +47,9 @@ final class SkyboxPanel extends JPanel {
             }
         });
         random.addActionListener(event -> controller.randomize());
-        add(label);
-        add(choices);
-        add(random);
+        add(label, BorderLayout.NORTH);
+        add(choices, BorderLayout.CENTER);
+        add(random, BorderLayout.SOUTH);
 
         viewModel.addListener(this::show);
         show(viewModel.getState());
