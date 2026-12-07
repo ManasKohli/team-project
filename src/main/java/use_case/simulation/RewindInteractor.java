@@ -26,12 +26,8 @@ public final class RewindInteractor implements RewindInputBoundary {
         }
         int clamped = Math.max(0, Math.min(index, history.size() - 1));
         Scene scene = dataAccess.getCurrentScene();
-        SceneSnapshot frame = history.get(clamped);
-        if (scene.getBalls().size() != frame.getBallCount()) {
-            // A ball was dropped or removed after this frame was recorded, so it cannot be restored.
-            return;
-        }
-        frame.restore(scene);
+        // Also puts back the balls of that moment: balls dropped later disappear, removed ones return.
+        history.get(clamped).restore(scene);
         dataAccess.setHistoryIndex(clamped);
         presenter.prepareRewindView(SimulationOutputData.from(scene, clamped, history.size()));
     }
