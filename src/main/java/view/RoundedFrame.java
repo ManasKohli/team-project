@@ -34,7 +34,9 @@ final class RoundedFrame {
             drawing.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             drawing.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 
-            Area mask = new Area(new Rectangle(0, 0, component.getWidth(), component.getHeight()));
+            // Reach past the edges: with display scaling the edge can fall inside a screen pixel, and an
+            // anti-aliased fill that stops exactly at the edge leaves a faint line of the view's own colour there.
+            Area mask = new Area(new Rectangle(-2, -2, component.getWidth() + 4, component.getHeight() + 4));
             mask.subtract(new Area(new RoundRectangle2D.Double(
                     frame.x, frame.y, frame.width, frame.height, arc, arc)));
             drawing.setColor(outside);
