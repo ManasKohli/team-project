@@ -141,6 +141,51 @@ class SimulationInteractorsTest {
     }
 
     @Test
+    void rewindingPastADropTakesTheBallOutAndScrubbingForwardPutsTheSameBallBack() {
+        new PlayInteractor(data, presenter).play();
+        new StepInteractor(data, presenter, engine).step(0.1);
+        Ball dropped = new Ball(new Vector3D(2, 2, 0.5), Vector3D.ZERO, PRESET);
+        data.scene.addBall(dropped);
+        new StepInteractor(data, presenter, engine).step(0.1);
+        RewindInteractor rewind = new RewindInteractor(data, presenter);
+
+        rewind.rewind(0);
+        assertEquals(List.of(ball), data.scene.getBalls(), "the ball dropped later is not there at the start");
+        assertEquals(5, ball.getPosition().getX(), 1e-12, "the first ball goes back to where it started");
+        assertEquals(0, presenter.lastRewind.getHistoryIndex(), "the slider position is reported back");
+        assertEquals(1, presenter.lastRewind.getBalls().size());
+
+        rewind.rewind(2);
+        assertEquals(List.of(ball, dropped), data.scene.getBalls(), "the same dropped ball returns");
+        assertEquals(3, dropped.getPosition().getX(), 1e-12, "at the position recorded after the drop");
+        assertEquals(2, presenter.lastRewind.getHistoryIndex());
+    }
+
+    @Test
+    void rewindingPastARemovalBringsTheBallBack() {
+        new PlayInteractor(data, presenter).play();
+        new StepInteractor(data, presenter, engine).step(0.1);
+        data.scene.removeBall(ball);
+        new StepInteractor(data, presenter, engine).step(0.1);
+
+        new RewindInteractor(data, presenter).rewind(1);
+
+        assertEquals(List.of(ball), data.scene.getBalls());
+        assertEquals(6, ball.getPosition().getX(), 1e-12);
+    }
+
+    @Test
+    void stopBringsBackBallsRemovedAfterPlay() {
+        new PlayInteractor(data, presenter).play();
+        data.scene.removeBall(ball);
+
+        new StopInteractor(data, presenter).stop();
+
+        assertEquals(List.of(ball), data.scene.getBalls());
+        assertEquals(5, ball.getPosition().getX(), 1e-12);
+    }
+
+    @Test
     void stopWithoutPlayLeavesBallsWhereTheyAre() {
         ball.setPosition(new Vector3D(7, 7, 0.5));
         new StopInteractor(data, presenter).stop();

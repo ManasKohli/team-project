@@ -5,6 +5,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * The balls in a scene at one moment: which balls there were, and where each was and how fast it moved.
+ * Restoring puts back exactly that set of balls, so a frame recorded before a ball was dropped
+ * (or removed) can still be restored afterwards.
+ */
 public final class SceneSnapshot {
 
     private final List<BallState> ballStates;
@@ -17,21 +22,24 @@ public final class SceneSnapshot {
         Objects.requireNonNull(scene, "scene");
         List<BallState> states = new ArrayList<>();
         for (Ball ball : scene.getBalls()) {
-            states.add(new BallState(ball.getPosition(), ball.getVelocity()));
+            states.add(new BallState(ball, ball.getPosition(), ball.getVelocity()));
         }
         return new SceneSnapshot(states);
     }
 
+    /**
+     * Makes the scene hold the same balls as when this snapshot was taken, in the same order, each back
+     * at its recorded position and velocity. Balls added since are taken out; balls removed since come back.
+     */
     public void restore(Scene scene) {
         Objects.requireNonNull(scene, "scene");
-        if (scene.getBalls().size() != ballStates.size()) {
-            throw new IllegalArgumentException("Scene must contain the same number of balls as the snapshot");
+        for (Ball ball : new ArrayList<>(scene.getBalls())) {
+            scene.removeBall(ball);
         }
-        for (int i = 0; i < ballStates.size(); i++) {
-            Ball ball = scene.getBalls().get(i);
-            BallState state = ballStates.get(i);
-            ball.setPosition(state.position);
-            ball.setVelocity(state.velocity);
+        for (BallState state : ballStates) {
+            state.ball.setPosition(state.position);
+            state.ball.setVelocity(state.velocity);
+            scene.addBall(state.ball);
         }
     }
 
@@ -40,10 +48,12 @@ public final class SceneSnapshot {
     }
 
     private static final class BallState {
+        private final Ball ball;
         private final Vector3D position;
         private final Vector3D velocity;
 
-        private BallState(Vector3D position, Vector3D velocity) {
+        private BallState(Ball ball, Vector3D position, Vector3D velocity) {
+            this.ball = ball;
             this.position = position;
             this.velocity = velocity;
         }
