@@ -32,11 +32,14 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -174,7 +177,7 @@ class PlaneTerrainTest {
             Scene scene = Main.flatPreviewScene();
             JPanel preview = Main.createPreview(scene);
             JPanel controls = (JPanel) ((BorderLayout) preview.getLayout()).getLayoutComponent(BorderLayout.SOUTH);
-            JSlider gravity = Arrays.stream(controls.getComponents())
+            JSlider gravity = allComponents(controls).stream()
                     .filter(JSlider.class::isInstance).map(JSlider.class::cast)
                     .filter(slider -> "Gravity".equals(slider.getAccessibleContext().getAccessibleName()))
                     .findFirst().orElseThrow(() -> new AssertionError("Missing global gravity slider"));
@@ -186,6 +189,18 @@ class PlaneTerrainTest {
             assertEquals(0.0, scene.getGravity());
             gravity.setValueIsAdjusting(false);
         });
+    }
+
+    /** Every component inside the container, however deeply nested. */
+    private static List<Component> allComponents(Container container) {
+        List<Component> found = new ArrayList<>();
+        for (Component component : container.getComponents()) {
+            found.add(component);
+            if (component instanceof Container nested) {
+                found.addAll(allComponents(nested));
+            }
+        }
+        return found;
     }
 
     @Test

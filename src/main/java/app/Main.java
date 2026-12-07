@@ -8,10 +8,16 @@ import entity.Scene;
 import entity.Terrain;
 import entity.Vector3D;
 
+import view.ScenePanel;
+import view.ThemeMenu;
+
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import java.awt.BorderLayout;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -23,13 +29,40 @@ public final class Main {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
+            installLookAndFeel();
             JFrame window = new JFrame("Terrain Physics Simulator");
             window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            window.setContentPane(testingGrounds());
+            JMenuBar menuBar = menuBar();
+            window.setJMenuBar(menuBar);
+            window.setContentPane(testingGrounds(menuBar));
             window.pack();
             window.setLocationRelativeTo(null);
             window.setVisible(true);
         });
+    }
+
+    /**
+     * Must run before any Swing component is created. Uses the theme picked last time,
+     * and falls back to the default look if FlatLaf can't start.
+     */
+    private static void installLookAndFeel() {
+        UIManager.put("Button.arc", 10);
+        UIManager.put("Component.arc", 10);
+        UIManager.put("TextComponent.arc", 8);
+        UIManager.put("ScrollBar.thumbArc", 999);
+        UIManager.put("ScrollBar.width", 12);
+        UIManager.put("Slider.trackWidth", 4);
+        UIManager.put("Component.focusWidth", 1);
+        ThemeMenu.install(ThemeMenu.savedTheme());
+    }
+
+    /** The menu bar with only "View"; {@link #showScene} puts each scene's "File" menu in front of it. */
+    private static JMenuBar menuBar() {
+        JMenu view = new JMenu("View");
+        view.add(ThemeMenu.create());
+        JMenuBar bar = new JMenuBar();
+        bar.add(view);
+        return bar;
     }
 
     static Map<String, Supplier<Scene>> sampleScenes() {
@@ -42,28 +75,38 @@ public final class Main {
         return scenes;
     }
 
-    static JPanel testingGrounds() {
+    static JPanel testingGrounds(JMenuBar menuBar) {
         Map<String, Supplier<Scene>> scenes = sampleScenes();
         JPanel center = new JPanel(new BorderLayout());
-        String first = scenes.keySet().iterator().next();
-        center.add(createPreview(scenes.get(first).get()), BorderLayout.CENTER);
-
         JComboBox<String> picker = new JComboBox<>(scenes.keySet().toArray(new String[0]));
-        picker.addActionListener(event -> {
-            Scene scene = scenes.get(picker.getSelectedItem()).get();
-            center.removeAll();
-            center.add(createPreview(scene), BorderLayout.CENTER);
-            center.revalidate();
-            center.repaint();
-        });
+        picker.addActionListener(event -> showScene(
+                createPreview(scenes.get(picker.getSelectedItem()).get()), picker, center, menuBar));
 
-        JPanel root = new JPanel(new BorderLayout());
-        root.add(picker, BorderLayout.NORTH);
-        root.add(center, BorderLayout.CENTER);
-        return root;
+        String first = scenes.keySet().iterator().next();
+        showScene(createPreview(scenes.get(first).get()), picker, center, menuBar);
+        return center;
     }
 
-    static JPanel createPreview(Scene scene) {
+    /**
+     * Shows the scene in the center, moves the template picker into its left panel,
+     * and makes its File menu the first menu in the bar, so Save and Load act on the scene on screen.
+     */
+    private static void showScene(ScenePanel scene, JComboBox<String> picker, JPanel center, JMenuBar menuBar) {
+        scene.showTemplatePicker(picker);
+        center.removeAll();
+        center.add(scene, BorderLayout.CENTER);
+        center.revalidate();
+        center.repaint();
+
+        if (menuBar.getMenuCount() > 1) {
+            menuBar.remove(0);
+        }
+        menuBar.add(scene.fileMenu(), 0);
+        menuBar.revalidate();
+        menuBar.repaint();
+    }
+
+    static ScenePanel createPreview(Scene scene) {
         return new AppBuilder(scene, new SceneTerrainMapper())
                 .addSimulationView()
                 .addSkyboxUseCase()

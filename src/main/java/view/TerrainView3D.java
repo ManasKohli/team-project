@@ -10,6 +10,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.BasicStroke;
 import java.awt.geom.Line2D;
@@ -23,6 +24,9 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class TerrainView3D extends JPanel {
+    /** Gap in pixels between the rounded frame and the panels beside the view. */
+    static final int FRAME_MARGIN = 6;
+    static final int FRAME_ARC = 16;
     private static final Color BACKGROUND = new Color(227, 238, 241);
     private static final Color LOWLAND = new Color(86, 132, 89);
     private static final Color UPLAND = new Color(183, 171, 132);
@@ -127,23 +131,25 @@ public final class TerrainView3D extends JPanel {
         if (skybox != null && pose != null) {
             skybox.paint((Graphics2D) graphics, getWidth(), getHeight(), pose.yaw, pose.pitch);
         }
-        if (state == null || !state.hasTerrain()) {
-            return;
-        }
-        if (state != projectedState) {
-            project(state);
-            projectedState = state;
-        }
-
-        Graphics2D drawing = (Graphics2D) graphics.create();
-        try {
-            Screen screen = new Screen(orbitCenter, terrainDiameter, getWidth(), getHeight(), pose.zoom);
-            for (Shape shape : shapes) {
-                shape.paint(drawing, screen);
+        if (state != null && state.hasTerrain()) {
+            if (state != projectedState) {
+                project(state);
+                projectedState = state;
             }
-        } finally {
-            drawing.dispose();
+
+            Graphics2D drawing = (Graphics2D) graphics.create();
+            try {
+                Screen screen = new Screen(orbitCenter, terrainDiameter, getWidth(), getHeight(), pose.zoom);
+                for (Shape shape : shapes) {
+                    shape.paint(drawing, screen);
+                }
+            } finally {
+                drawing.dispose();
+            }
         }
+        Rectangle frame = new Rectangle(FRAME_MARGIN, FRAME_MARGIN,
+                getWidth() - 2 * FRAME_MARGIN, getHeight() - 2 * FRAME_MARGIN);
+        RoundedFrame.paint(graphics, this, frame, FRAME_ARC, RoundedFrame.backgroundBehind(this));
     }
 
     private void project(SimulationState state) {

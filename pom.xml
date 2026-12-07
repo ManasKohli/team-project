@@ -21,6 +21,19 @@
             <version>20240303</version>
         </dependency>
 
+        <!-- Modern flat look and feel for the Swing view (app/Main.java only) -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.7.1</version>
+        </dependency>
+        <!-- High contrast theme for the View > Theme menu -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf-intellij-themes</artifactId>
+            <version>3.7.1</version>
+        </dependency>
+
         <!-- Unit tests for entities and interactors -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

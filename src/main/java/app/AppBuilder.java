@@ -44,7 +44,6 @@ import use_case.simulation.StopInteractor;
 import view.ScenePanel;
 import view.SkyTexture;
 
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -144,7 +143,7 @@ public final class AppBuilder {
         return this;
     }
 
-    public JPanel build() {
+    public ScenePanel build() {
         return app;
     }
 }

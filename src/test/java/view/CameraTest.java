@@ -155,10 +155,16 @@ class CameraTest {
     private static Rectangle terrainBounds(TerrainView3D canvas) {
         int[] image = pixels(canvas);
         int background = canvas.getBackground().getRGB();
+        // Skip the rounded frame around the edge; only the sky inside it counts as background.
+        int frame = TerrainView3D.FRAME_MARGIN + TerrainView3D.FRAME_ARC / 2;
         Rectangle bounds = new Rectangle(0, 0, -1, -1);
         for (int i = 0; i < image.length; i++) {
-            if (image[i] != background) {
-                bounds.add(i % canvas.getWidth(), i / canvas.getWidth());
+            int x = i % canvas.getWidth();
+            int y = i / canvas.getWidth();
+            boolean inFrame = x < frame || y < frame
+                    || x >= canvas.getWidth() - frame || y >= canvas.getHeight() - frame;
+            if (!inFrame && image[i] != background) {
+                bounds.add(x, y);
             }
         }
         return bounds;

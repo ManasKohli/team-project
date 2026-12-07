@@ -11,17 +11,24 @@ import interface_adapter.drop_object.DropObjectViewModel;
 import interface_adapter.remove_object.RemoveObjectController;
 import interface_adapter.remove_object.RemoveObjectViewModel;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
+import javax.swing.KeyStroke;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.Toolkit;
+import java.awt.event.KeyEvent;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
@@ -40,11 +47,18 @@ public final class ScenePanel extends JPanel implements SceneView {
      */
     private static final double MAX_TICK_SECONDS = 0.1;
 
-    /** The top bar: file controls on the left, sky controls on the right. Added once either is. */
+    /** The top bar: the status line on the left, sky controls on the right. Added once either is. */
     private final JPanel topBar = new JPanel(new BorderLayout());
-    private final JPanel fileControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 7));
-    private final JPanel simulationControls = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 7));
-    private final JButton saveButton = new JButton("Save Scene");
+    private final JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 7));
+    /** Holds the template picker above the prompt box; empty until {@link #showTemplatePicker} is called. */
+    private final JPanel templateSlot = new JPanel(new BorderLayout(0, 6));
+    /** Bottom bar: playback buttons on the left, the time slider filling the middle, speed and gravity on the right. */
+    private final JPanel simulationControls = new JPanel(new BorderLayout(10, 0));
+    private final JPanel playback = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 7));
+    private final JPanel timeline = new JPanel(new BorderLayout(10, 0));
+    private final JPanel settings = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 7));
+    private final JMenu fileMenu = new JMenu("File");
+    private final JMenuItem saveItem = new JMenuItem("Save Scene...");
     private final JLabel status = new JLabel();
     private final JFileChooser chooser = new JFileChooser();
     private final TerrainView3D terrain;
@@ -69,12 +83,16 @@ public final class ScenePanel extends JPanel implements SceneView {
         dropObjects = new DropObjectPanel(dropController, dropViewModel, removeController, removeViewModel);
         prompts = new PromptPanel(presenter);
         chooser.setFileFilter(new FileNameExtensionFilter("JSON scene files", "json"));
-        JButton loadButton = new JButton("Load Scene");
-        saveButton.addActionListener(event -> presenter.saveRequested());
-        loadButton.addActionListener(event -> presenter.loadRequested());
-        fileControls.add(saveButton);
-        fileControls.add(loadButton);
-        fileControls.add(status);
+        JMenuItem loadItem = new JMenuItem("Load Scene...");
+        int shortcut = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        saveItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, shortcut));
+        loadItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, shortcut));
+        saveItem.addActionListener(event -> presenter.saveRequested());
+        loadItem.addActionListener(event -> presenter.loadRequested());
+        fileMenu.setMnemonic(KeyEvent.VK_F);
+        fileMenu.add(saveItem);
+        fileMenu.add(loadItem);
+        statusBar.add(status);
 
         clock = new Timer(TICK_MILLIS, event -> {
             long now = System.nanoTime();
@@ -88,9 +106,9 @@ public final class ScenePanel extends JPanel implements SceneView {
         playButton.addActionListener(event -> presenter.playRequested());
         pauseButton.addActionListener(event -> presenter.pauseRequested());
         stopButton.addActionListener(event -> presenter.stopRequested());
-        simulationControls.add(playButton);
-        simulationControls.add(pauseButton);
-        simulationControls.add(stopButton);
+        playback.add(playButton);
+        playback.add(pauseButton);
+        playback.add(stopButton);
 
         speedLabel.setLabelFor(speed);
         showSpeed(1.0);
@@ -100,8 +118,8 @@ public final class ScenePanel extends JPanel implements SceneView {
                 presenter.speedRequested(speed.getValue() * SPEED_STEP);
             }
         });
-        simulationControls.add(speedLabel);
-        simulationControls.add(speed);
+        settings.add(speedLabel);
+        settings.add(speed);
 
         gravityLabel.setLabelFor(gravity);
         gravity.getAccessibleContext().setAccessibleName("Gravity");
@@ -111,8 +129,8 @@ public final class ScenePanel extends JPanel implements SceneView {
                 presenter.gravityRequested((double) position / GRAVITY_SCALE);
             }
         });
-        simulationControls.add(gravityLabel);
-        simulationControls.add(gravity);
+        settings.add(gravityLabel);
+        settings.add(gravity);
 
         timeLabel.setLabelFor(time);
         time.setEnabled(false);
@@ -122,8 +140,11 @@ public final class ScenePanel extends JPanel implements SceneView {
                 presenter.rewindRequested(time.getValue());
             }
         });
-        simulationControls.add(timeLabel);
-        simulationControls.add(time);
+        timeline.add(timeLabel, BorderLayout.WEST);
+        timeline.add(time, BorderLayout.CENTER);
+        simulationControls.add(playback, BorderLayout.WEST);
+        simulationControls.add(timeline, BorderLayout.CENTER);
+        simulationControls.add(settings, BorderLayout.EAST);
     }
 
     public void addSimulationView() {
@@ -138,9 +159,18 @@ public final class ScenePanel extends JPanel implements SceneView {
         add(topBar, BorderLayout.NORTH);
     }
 
+    /** Shows the status line (scene name, saved/loaded messages) in the top bar, above the simulation. */
     public void addFileControls() {
-        topBar.add(fileControls, BorderLayout.CENTER);
+        topBar.add(statusBar, BorderLayout.CENTER);
         add(topBar, BorderLayout.NORTH);
+    }
+
+    /**
+     * The "File" menu with Save Scene and Load Scene for this scene.
+     * Put it in the window's menu bar; it acts on this panel only.
+     */
+    public JMenu fileMenu() {
+        return fileMenu;
     }
 
     public void addSimulationControls() {
@@ -148,9 +178,27 @@ public final class ScenePanel extends JPanel implements SceneView {
     }
 
     public void addPromptPanel() {
+        JPanel stack = new JPanel(new BorderLayout());
+        stack.add(templateSlot, BorderLayout.NORTH);
+        stack.add(prompts, BorderLayout.CENTER);
         JPanel west = new JPanel(new BorderLayout());
-        west.add(prompts, BorderLayout.NORTH);
+        west.add(stack, BorderLayout.NORTH);
         add(west, BorderLayout.WEST);
+    }
+
+    /**
+     * Shows a picker of built-in landscapes above the prompt box, labelled as templates.
+     * The same picker can be handed to each new panel; Swing moves it out of the old one.
+     */
+    public void showTemplatePicker(JComponent picker) {
+        templateSlot.removeAll();
+        JLabel label = new JLabel("Start from a template");
+        label.setLabelFor(picker);
+        templateSlot.setBorder(BorderFactory.createEmptyBorder(8, 8, 4, 8));
+        templateSlot.add(label, BorderLayout.NORTH);
+        templateSlot.add(picker, BorderLayout.CENTER);
+        templateSlot.revalidate();
+        templateSlot.repaint();
     }
 
     @Override
@@ -209,7 +257,7 @@ public final class ScenePanel extends JPanel implements SceneView {
     @Override
     public void display(SimulationState state, CameraPose camera) {
         status.setText(state.getStatusText());
-        saveButton.setEnabled(state.hasTerrain());
+        saveItem.setEnabled(state.hasTerrain());
         terrain.display(state, camera);
         dropObjects.setSimulationState(state);
         showSpeed(state.getSimSpeed());

@@ -164,6 +164,7 @@ public final class DropObjectPanel extends JPanel {
 
     private final class MiniMap extends JPanel {
         private static final int MARGIN = 8;
+        private static final int MAP_ARC = 12;
         private BufferedImage terrain;
 
         private MiniMap() {
@@ -217,6 +218,7 @@ public final class DropObjectPanel extends JPanel {
                 graphics.setColor(Color.DARK_GRAY);
                 graphics.drawOval(x - radius, y - radius, 2 * radius, 2 * radius);
             }
+            RoundedFrame.paint(graphics, this, area, MAP_ARC, getBackground());
         }
     }
 }
