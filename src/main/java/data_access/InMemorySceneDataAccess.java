@@ -42,8 +42,12 @@ public final class InMemorySceneDataAccess implements SimulationDataAccessInterf
     }
 
     @Override
-    public void saveCurrentScene(Scene scene) {
+    public int saveCurrentScene(Scene scene) {
         currentScene = Objects.requireNonNull(scene, "scene");
+        if (!history.isEmpty()) {
+            recordSnapshot(SceneSnapshot.capture(scene));
+        }
+        return history.size();
     }
 
     /** Also forgets the Play snapshot and rewind history, since they belonged to the old scene. */

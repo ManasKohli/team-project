@@ -109,6 +109,20 @@ class FileSceneDataAccessTest {
     }
 
     @Test
+    void loadsVersionOneFilesWrittenBeforeObstaclesWereAdded() throws Exception {
+        Path file = directory.resolve("legacy.json");
+        Files.writeString(file, """
+                {"version":1,"terrain":{"name":"Plain","cellSize":1,"heights":[[0,1],[2,3]]},
+                 "balls":[],"gravity":9.81,"simSpeed":1}
+                """);
+
+        Scene loaded = adapter().load(file.toString());
+        assertEquals("Plain", loaded.getTerrain().getName());
+        assertEquals(3, loaded.getTerrain().getHeights()[1][1]);
+        assertTrue(loaded.getTerrain().getObstacles().isEmpty());
+    }
+
+    @Test
     void rejectsMalformedMissingAndUnsupportedFiles() throws Exception {
         FileSceneDataAccess files = adapter();
         Path file = directory.resolve("invalid.json");

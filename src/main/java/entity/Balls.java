@@ -2,12 +2,12 @@ package entity;
 
 import java.util.Objects;
 
-public final class BallFactory {
+public final class Balls {
 
-    public BallFactory() {
+    public Balls() {
     }
 
-    public Ball createDroppedBall(ObjectPreset preset, double x, double y,
+    public static Ball createDroppedBall(ObjectPreset preset, double x, double y,
                                   double bottomHeight, double dropSpeed) {
         Objects.requireNonNull(preset, "preset");
         if (dropSpeed < 0) {
@@ -19,7 +19,7 @@ public final class BallFactory {
         return new Ball(position, velocity, preset);
     }
 
-    public Ball createBall(Vector3D position, Vector3D velocity, ObjectPreset preset) {
+    public static Ball createBall(Vector3D position, Vector3D velocity, ObjectPreset preset) {
         Objects.requireNonNull(position, "position");
         Objects.requireNonNull(velocity, "velocity");
         Objects.requireNonNull(preset, "preset");

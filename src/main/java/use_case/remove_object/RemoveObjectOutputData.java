@@ -6,14 +6,24 @@ public final class RemoveObjectOutputData {
 
     private final int removedCount;
     private final SceneViewData scene;
+    private final int historyLength;
 
     public RemoveObjectOutputData(int removedCount, SceneViewData scene) {
+        this(removedCount, scene, 0);
+    }
+
+    public RemoveObjectOutputData(int removedCount, SceneViewData scene, int historyLength) {
         this.removedCount = removedCount;
         this.scene = scene;
+        this.historyLength = historyLength;
     }
 
     public int getRemovedCount() {
         return removedCount;
+    }
+
+    public int getHistoryLength() {
+        return historyLength;
     }
 
     public SceneViewData getScene() {

@@ -44,12 +44,8 @@ public final class RemoveObjectInteractor implements RemoveObjectInputBoundary {
             }
         }
 
-        if (target != null) {
-            scene.removeBall(target);
-            dataAccess.saveCurrentScene(scene);
-        }
-        outputBoundary.presentRemoveResult(new RemoveObjectOutputData(
-                target == null ? 0 : 1, SceneViewData.from(scene)));
+        int removed = target != null && scene.removeBall(target) ? 1 : 0;
+        finishRemoval(scene, removed);
     }
 
     @Override
@@ -61,9 +57,11 @@ public final class RemoveObjectInteractor implements RemoveObjectInputBoundary {
                 count++;
             }
         }
-        if (count > 0) {
-            dataAccess.saveCurrentScene(scene);
-        }
-        outputBoundary.presentRemoveResult(new RemoveObjectOutputData(count, SceneViewData.from(scene)));
+        finishRemoval(scene, count);
+    }
+
+    private void finishRemoval(Scene scene, int count) {
+        int historyLength = count > 0 ? dataAccess.saveCurrentScene(scene) : 0;
+        outputBoundary.presentRemoveResult(new RemoveObjectOutputData(count, SceneViewData.from(scene), historyLength));
     }
 }

@@ -2,7 +2,7 @@ package use_case.drop_object;
 
 import data_access.InMemorySceneDataAccess;
 import entity.Ball;
-import entity.BallFactory;
+import entity.Balls;
 import entity.ObjectPreset;
 import entity.Obstacle;
 import entity.Scene;
@@ -26,7 +26,7 @@ class DropObjectInteractorTest {
         Scene scene = new Scene(terrain);
         InMemorySceneDataAccess scenes = new InMemorySceneDataAccess(scene);
         RecordingPresenter presenter = new RecordingPresenter();
-        DropObjectInteractor interactor = new DropObjectInteractor(new BallFactory(), presenter, scenes);
+        DropObjectInteractor interactor = new DropObjectInteractor(new Balls(), presenter, scenes);
 
         interactor.execute(new DropObjectInputData(0, 4, 4, PRESET));
 
@@ -43,7 +43,7 @@ class DropObjectInteractorTest {
         Scene scene = new Scene(terrain);
         InMemorySceneDataAccess scenes = new InMemorySceneDataAccess(scene);
         RecordingPresenter presenter = new RecordingPresenter();
-        DropObjectInteractor interactor = new DropObjectInteractor(new BallFactory(), presenter, scenes);
+        DropObjectInteractor interactor = new DropObjectInteractor(new Balls(), presenter, scenes);
 
         interactor.execute(new DropObjectInputData(0, 0, 0, PRESET));
 

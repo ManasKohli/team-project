@@ -1,9 +1,11 @@
 package data_access;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import entity.TerrainFeature;
 import entity.TerrainFeature.Kind;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import use_case.generate_terrain.TerrainDescription;
 import use_case.generate_terrain.TerrainUnavailableException;
@@ -14,6 +16,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -47,9 +50,8 @@ class LlmTerrainSourceTest {
         }
 
         FakeTransport replyWithContent(String content) {
-            JSONObject message = new JSONObject().put("role", "assistant").put("content", content);
-            JSONObject reply = new JSONObject().put("choices", new JSONArray().put(new JSONObject().put("message", message)));
-            return reply(200, reply.toString());
+            var message = Map.of("role", "assistant", "content", content);
+            return reply(200, new Gson().toJson(Map.of("choices", List.of(Map.of("message", message)))));
         }
 
         FakeTransport fail(IOException error) {
@@ -79,13 +81,16 @@ class LlmTerrainSourceTest {
         source(transport).describe("a small hilly town");
 
         assertEquals(List.of("sk-or-test"), transport.keys);
-        JSONObject body = new JSONObject(transport.bodies.get(0));
-        assertEquals("openrouter/free", body.getString("model"));
-        JSONArray messages = body.getJSONArray("messages");
-        assertEquals("system", messages.getJSONObject(0).getString("role"));
-        assertTrue(messages.getJSONObject(0).getString("content").contains("TREE"), "system prompt lists the kinds");
-        assertEquals("user", messages.getJSONObject(1).getString("role"));
-        assertEquals("a small hilly town", messages.getJSONObject(1).getString("content"));
+        JsonObject body = JsonParser.parseString(transport.bodies.get(0)).getAsJsonObject();
+        assertEquals("openrouter/free", body.get("model").getAsString());
+        JsonArray messages = body.getAsJsonArray("messages");
+        assertEquals(2, messages.size());
+        JsonObject system = messages.get(0).getAsJsonObject();
+        JsonObject user = messages.get(1).getAsJsonObject();
+        assertEquals("system", system.get("role").getAsString());
+        assertTrue(system.get("content").getAsString().contains("TREE"), "system prompt lists the kinds");
+        assertEquals("user", user.get("role").getAsString());
+        assertEquals("a small hilly town", user.get("content").getAsString());
     }
 
     @Test
@@ -192,6 +197,15 @@ class LlmTerrainSourceTest {
     void replyWithNoChoicesFails() {
         FakeTransport transport = new FakeTransport().reply(200, "{\"choices\": []}").reply(200, "{\"choices\": []}");
         assertThrows(TerrainUnavailableException.class, () -> source(transport).describe("x"));
+    }
+
+    @Test
+    void retriesMalformedOrIncompleteResponseEnvelopes() throws Exception {
+        for (String body : List.of("{", "null", "{}", "{\"choices\":[null]}", "{\"choices\":[{\"message\":{}}]}")) {
+            FakeTransport transport = new FakeTransport().reply(200, body).replyWithContent(TOWN_JSON);
+            assertEquals("Hilly town", source(transport).describe("town").getName(), body);
+            assertEquals(2, transport.bodies.size());
+        }
     }
 
     @Test

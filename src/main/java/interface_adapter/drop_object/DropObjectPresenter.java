@@ -21,8 +21,9 @@ public final class DropObjectPresenter implements DropObjectOutputBoundary {
         Objects.requireNonNull(outputData, "outputData");
         viewModel.setLastDropSuccessful(outputData.wasDropped());
         if (outputData.wasDropped()) {
+            int historyLength = outputData.getHistoryLength();
             simulationViewModel.setState(simulationViewModel.getState()
-                    .withBalls(outputData.getScene().getBalls(), "Ball dropped"));
+                    .withHistory(outputData.getScene().getBalls(), "Ball dropped", historyLength - 1, historyLength));
         }
     }
 }
