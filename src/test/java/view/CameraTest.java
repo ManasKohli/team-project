@@ -86,9 +86,16 @@ class CameraTest {
             assertEquals(start.yaw, model.getCamera().yaw, TOLERANCE);
             assertEquals(start.pitch, model.getCamera().pitch, TOLERANCE);
 
+            drag(canvas, MouseEvent.BUTTON1, 0, 20, 20);
+            assertEquals(start.yaw - 0.2, model.getCamera().yaw, TOLERANCE, "plain left-drag orbits");
+            assertEquals(start.pitch + 0.2, model.getCamera().pitch, TOLERANCE);
+            drag(canvas, MouseEvent.BUTTON1, 0, -20, -20);
+            assertEquals(start.yaw, model.getCamera().yaw, TOLERANCE);
+            assertEquals(start.pitch, model.getCamera().pitch, TOLERANCE);
+
             CameraPose released = model.getCamera();
             mouse(canvas, MouseEvent.MOUSE_DRAGGED, MouseEvent.NOBUTTON, 0, 50, 60);
-            drag(canvas, MouseEvent.BUTTON1, 0, 20, 20);
+            drag(canvas, MouseEvent.BUTTON1, InputEvent.CTRL_DOWN_MASK, 20, 20);
             drag(canvas, MouseEvent.BUTTON3, 0, 20, 20);
             drag(canvas, MouseEvent.BUTTON2, InputEvent.SHIFT_DOWN_MASK, 20, 20);
             assertSame(released, model.getCamera());

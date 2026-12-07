@@ -62,7 +62,7 @@ public final class TerrainView3D extends JPanel {
         setBackground(BACKGROUND);
         setPreferredSize(new Dimension(840, 540));
         getAccessibleContext().setAccessibleName("3D terrain");
-        setToolTipText("Middle-drag or Alt/Option + left-drag to orbit. Scroll down to zoom in, up to zoom out.");
+        setToolTipText("Drag to orbit (left or middle button). Scroll down to zoom in, up to zoom out.");
         addMouseWheelListener(event -> {
             // Swing marks horizontal trackpad scrolls as Shift-wheel events.
             if (!event.isShiftDown()) {
@@ -79,8 +79,11 @@ public final class TerrainView3D extends JPanel {
 
             @Override
             public void mousePressed(MouseEvent event) {
+                // Left-drag orbits; middle-drag and Alt/Option + left-drag (trackpads) still do too.
+                // Only presses on this view get here, so the buttons and sliders around it are unaffected.
                 int modifiers = event.getModifiersEx();
-                if (modifiers == InputEvent.BUTTON2_DOWN_MASK
+                if (modifiers == InputEvent.BUTTON1_DOWN_MASK
+                        || modifiers == InputEvent.BUTTON2_DOWN_MASK
                         || modifiers == (InputEvent.ALT_DOWN_MASK | InputEvent.BUTTON1_DOWN_MASK)) {
                     orbitButton = event.getButton();
                     previousX = event.getX();
