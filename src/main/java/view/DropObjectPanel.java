@@ -13,9 +13,10 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
+import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -39,7 +40,7 @@ public final class DropObjectPanel extends JPanel {
     private final JButton clearAll = new JButton("Clear all balls");
     private static final int PANEL_WIDTH = 210;
     private static final int HINT_HEIGHT = 40;
-    private final JLabel hint = new JLabel();
+    private final WrappingHint hint = new WrappingHint();
     private final MiniMap map = new MiniMap();
     private SimulationState state;
 
@@ -71,7 +72,6 @@ public final class DropObjectPanel extends JPanel {
         });
         // The hint wraps inside a fixed box, so a longer or shorter message never resizes the panel.
         hint.setPreferredSize(new Dimension(PANEL_WIDTH, HINT_HEIGHT));
-        hint.setVerticalAlignment(SwingConstants.TOP);
         showHint(MAP_HINT);
         JPanel bottom = new JPanel(new BorderLayout(0, 4));
         bottom.add(clearAll, BorderLayout.NORTH);
@@ -100,8 +100,31 @@ public final class DropObjectPanel extends JPanel {
     }
 
     private void showHint(String text) {
-        String safe = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-        hint.setText("<html><div style='width:" + (PANEL_WIDTH - 20) + "px'>" + safe + "</div></html>");
+        hint.setText(text);
+        hint.setCaretPosition(0);
+    }
+
+    /**
+     * Read-only text that looks like a label but wraps at word boundaries to whatever width it is given,
+     * so it never runs past the panel edge whatever the font, theme or display scaling.
+     */
+    private static final class WrappingHint extends JTextArea {
+        private WrappingHint() {
+            setEditable(false);
+            setFocusable(false);
+            setLineWrap(true);
+            setWrapStyleWord(true);
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder());
+        }
+
+        /** Takes the label font and colour again whenever the theme changes. */
+        @Override
+        public void updateUI() {
+            super.updateUI();
+            setFont(UIManager.getFont("Label.font"));
+            setForeground(UIManager.getColor("Label.foreground"));
+        }
     }
 
     private static void addSlider(JPanel panel, JSlider slider, String name, String unit) {

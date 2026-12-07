@@ -47,11 +47,11 @@ public final class ScenePanel extends JPanel implements SceneView {
      */
     private static final double MAX_TICK_SECONDS = 0.1;
 
-    /** The top bar: the status line on the left, sky controls on the right. Added once either is. */
-    private final JPanel topBar = new JPanel(new BorderLayout());
     private final JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 7));
     /** Holds the template picker above the prompt box; empty until {@link #showTemplatePicker} is called. */
     private final JPanel templateSlot = new JPanel(new BorderLayout(0, 6));
+    /** Holds the sky controls between the template picker and the prompt box; empty until they are added. */
+    private final JPanel skySlot = new JPanel(new BorderLayout());
     /** Bottom bar: playback buttons on the left, the time slider filling the middle, speed and gravity on the right. */
     private final JPanel simulationControls = new JPanel(new BorderLayout(10, 0));
     private final JPanel playback = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 7));
@@ -152,17 +152,18 @@ public final class ScenePanel extends JPanel implements SceneView {
         add(dropObjects, BorderLayout.EAST);
     }
 
-    /** Adds the sky picker to the top bar and draws the chosen sky behind the 3D terrain. */
+    /**
+     * Adds the sky picker to the left panel, between the template picker and the prompt box,
+     * and draws the chosen sky behind the 3D terrain. The picker shows once the prompt panel is added.
+     */
     public void addSkyboxControls(ChangeSkyboxController controller, SkyboxViewModel viewModel,
                                   SkyTextureSource textures) {
-        topBar.add(new SkyboxPanel(controller, viewModel, textures, terrain::setSkybox), BorderLayout.EAST);
-        add(topBar, BorderLayout.NORTH);
+        skySlot.add(new SkyboxPanel(controller, viewModel, textures, terrain::setSkybox), BorderLayout.CENTER);
     }
 
-    /** Shows the status line (scene name, saved/loaded messages) in the top bar, above the simulation. */
+    /** Shows the status line (scene name, saved/loaded messages) above the simulation. */
     public void addFileControls() {
-        topBar.add(statusBar, BorderLayout.CENTER);
-        add(topBar, BorderLayout.NORTH);
+        add(statusBar, BorderLayout.NORTH);
     }
 
     /**
@@ -178,8 +179,11 @@ public final class ScenePanel extends JPanel implements SceneView {
     }
 
     public void addPromptPanel() {
+        JPanel pickers = new JPanel(new BorderLayout());
+        pickers.add(templateSlot, BorderLayout.NORTH);
+        pickers.add(skySlot, BorderLayout.CENTER);
         JPanel stack = new JPanel(new BorderLayout());
-        stack.add(templateSlot, BorderLayout.NORTH);
+        stack.add(pickers, BorderLayout.NORTH);
         stack.add(prompts, BorderLayout.CENTER);
         JPanel west = new JPanel(new BorderLayout());
         west.add(stack, BorderLayout.NORTH);
