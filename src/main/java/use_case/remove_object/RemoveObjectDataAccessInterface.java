@@ -6,5 +6,6 @@ public interface RemoveObjectDataAccessInterface {
 
     Scene getCurrentScene();
 
-    void saveCurrentScene(Scene scene);
+    /** Saves a ball edit and returns the number of frames in the resulting rewind history. */
+    int saveCurrentScene(Scene scene);
 }

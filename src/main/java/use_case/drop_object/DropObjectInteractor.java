@@ -1,7 +1,7 @@
 package use_case.drop_object;
 
 import entity.Ball;
-import entity.BallFactory;
+import entity.Balls;
 import entity.Scene;
 import use_case.scene.SceneViewData;
 
@@ -11,9 +11,9 @@ public final class DropObjectInteractor implements DropObjectInputBoundary {
 
     private final DropObjectOutputBoundary outputBoundary;
     private final DropObjectDataAccessInterface dataAccess;
-    private final BallFactory ballFactory;
+    private final Balls ballFactory;
 
-    public DropObjectInteractor(BallFactory ballFactory,
+    public DropObjectInteractor(Balls ballFactory,
                                 DropObjectOutputBoundary outputBoundary,
                                 DropObjectDataAccessInterface dataAccess) {
         this.ballFactory = Objects.requireNonNull(ballFactory, "ballFactory");
@@ -44,7 +44,7 @@ public final class DropObjectInteractor implements DropObjectInputBoundary {
         Ball ball = ballFactory.createDroppedBall(
                 inputData.getPreset(), x, y, bottomHeight, inputData.getDropSpeed());
         scene.addBall(ball);
-        dataAccess.saveCurrentScene(scene);
-        outputBoundary.presentDropResult(new DropObjectOutputData(true, SceneViewData.from(scene)));
+        int historyLength = dataAccess.saveCurrentScene(scene);
+        outputBoundary.presentDropResult(new DropObjectOutputData(true, SceneViewData.from(scene), historyLength));
     }
 }

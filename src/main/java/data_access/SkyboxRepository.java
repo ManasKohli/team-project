@@ -86,7 +86,10 @@ public final class SkyboxRepository implements ChangeSkyboxDataAccessInterface {
         }
     }
 
-    private static SkyboxImages readCubemap(String prefix) throws IOException {
+    static SkyboxImages readCubemap(String prefix) throws IOException {
+        if (!prefix.matches("/texture/cubemaps/[A-Za-z0-9_-]+")) {
+            throw new IOException("Invalid cubemap resource prefix");
+        }
         List<BufferedImage> faces = new ArrayList<>();
         for (String suffix : FACE_SUFFIXES) {
             faces.add(readImage(prefix + "_" + suffix + ".jpg"));

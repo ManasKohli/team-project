@@ -21,8 +21,10 @@ public final class RemoveObjectPresenter implements RemoveObjectOutputBoundary {
         Objects.requireNonNull(outputData, "outputData");
         viewModel.setLastRemovedCount(outputData.getRemovedCount());
         if (outputData.getRemovedCount() > 0) {
+            int historyLength = outputData.getHistoryLength();
             simulationViewModel.setState(simulationViewModel.getState()
-                    .withBalls(outputData.getScene().getBalls(), viewModel.getStatusMessage()));
+                    .withHistory(outputData.getScene().getBalls(), viewModel.getStatusMessage(),
+                            historyLength - 1, historyLength));
         }
     }
 }

@@ -83,7 +83,8 @@ public final class DropObjectPanel extends JPanel {
             public void mouseClicked(MouseEvent event) {
                 Rectangle area = map.terrainBounds();
                 int selection = presets.getSelectedIndex();
-                if (SwingUtilities.isLeftMouseButton(event) && selection >= 0 && area.contains(event.getPoint())) {
+                if (SwingUtilities.isLeftMouseButton(event) && event.getClickCount() == 1
+                        && selection >= 0 && area.contains(event.getPoint())) {
                     double x = (event.getX() - area.x) / (double) (area.width - 1) * worldWidth();
                     double y = (event.getY() - area.y) / (double) (area.height - 1) * worldDepth();
                     controller.execute(selection, x, y, speed.getValue(), height.getValue());

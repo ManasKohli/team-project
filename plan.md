@@ -9,7 +9,7 @@ This document describes the target design. Proposed classes and flows below are 
 | Area | Implemented | Remaining work |
 |---|---|---|
 | Terrain | `Terrain`, `TerrainFeature`, `TerrainBuilder`, offline hills/city/town samples, buildings and trees as `Obstacle` entities | External terrain source, asynchronous loading UI, validation and error handling for source responses |
-| Object dropping | `BallFactory`, `drop_object` use case and interface adapters | Preset list, drop-speed slider, mini-map and application wiring |
+| Object dropping | `Balls`, `drop_object` use case and interface adapters | Preset list, drop-speed slider, mini-map and application wiring |
 | Simulation | `SimplePhysicsEngine`, play/step/stop interactors, pause through `ScenePresenter`, starting snapshot for stop, set-speed use case and slider | Rewind history/use case |
 | Persistence and rendering | JSON save/load, file validation, Swing 3D renderer, camera movement | Integration with terrain generation and dropping UI |
 

@@ -12,5 +12,6 @@ public interface DropObjectDataAccessInterface {
     /** Returns the height of the ground, or the top of any building or tree, at an in-bounds world position. */
     double getSurfaceHeightAt(double x, double y);
 
-    void saveCurrentScene(Scene scene);
+    /** Saves a ball edit and returns the number of frames in the resulting rewind history. */
+    int saveCurrentScene(Scene scene);
 }

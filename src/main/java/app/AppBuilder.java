@@ -8,7 +8,7 @@ import data_access.OfflineTerrainSource;
 import data_access.SkyboxImages;
 import data_access.SkyboxRepository;
 import entity.Scene;
-import entity.BallFactory;
+import entity.Balls;
 import entity.SimplePhysicsEngine;
 import interface_adapter.change_skybox.ChangeSkyboxController;
 import interface_adapter.change_skybox.ChangeSkyboxPresenter;
@@ -68,7 +68,7 @@ public final class AppBuilder {
         ScenePresenter presenter = new ScenePresenter(viewModel);
         DropObjectViewModel dropViewModel = new DropObjectViewModel();
         DropObjectController dropController = new DropObjectController(
-                new DropObjectInteractor(new BallFactory(),
+                new DropObjectInteractor(new Balls(),
                         new DropObjectPresenter(dropViewModel, viewModel), scenes));
         RemoveObjectViewModel removeViewModel = new RemoveObjectViewModel();
         RemoveObjectController removeController = new RemoveObjectController(

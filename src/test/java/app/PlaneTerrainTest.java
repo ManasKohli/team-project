@@ -4,10 +4,17 @@ import data_access.FileSceneDataAccess;
 import data_access.InMemorySceneDataAccess;
 import data_access.SceneTerrainMapper;
 import entity.Ball;
+import entity.Balls;
 import entity.Scene;
 import entity.SimplePhysicsEngine;
 import entity.Vector3D;
+import interface_adapter.drop_object.DropObjectController;
+import interface_adapter.drop_object.DropObjectPresenter;
+import interface_adapter.drop_object.DropObjectViewModel;
 import interface_adapter.load_scene.LoadSceneController;
+import interface_adapter.remove_object.RemoveObjectController;
+import interface_adapter.remove_object.RemoveObjectPresenter;
+import interface_adapter.remove_object.RemoveObjectViewModel;
 import interface_adapter.save_scene.SaveSceneController;
 import interface_adapter.simulation.CameraPose;
 import interface_adapter.simulation.ScenePresenter;
@@ -18,7 +25,9 @@ import interface_adapter.simulation.SimulationViewModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import use_case.drop_object.DropObjectInteractor;
 import use_case.load_scene.LoadSceneInteractor;
+import use_case.remove_object.RemoveObjectInteractor;
 import use_case.save_scene.SaveSceneInteractor;
 import use_case.scene.SceneViewData;
 import use_case.simulation.PlayInteractor;
@@ -54,6 +63,8 @@ class PlaneTerrainTest {
     private Scene initialScene;
     private FileSceneDataAccess files;
     private ScenePresenter presenter;
+    private DropObjectController drops;
+    private RemoveObjectController removals;
     private final TestView view = new TestView();
 
     @BeforeEach
@@ -63,7 +74,12 @@ class PlaneTerrainTest {
         InMemorySceneDataAccess scenes = new InMemorySceneDataAccess(initialScene);
         files = new FileSceneDataAccess(scenes, mapper);
         SceneViewData data = SceneViewData.from(initialScene, mapper.toHeightGrid(initialScene.getTerrain()));
-        presenter = new ScenePresenter(new SimulationViewModel(SimulationState.from(data, "")));
+        SimulationViewModel model = new SimulationViewModel(SimulationState.from(data, ""));
+        presenter = new ScenePresenter(model);
+        drops = new DropObjectController(new DropObjectInteractor(new Balls(),
+                new DropObjectPresenter(new DropObjectViewModel(), model), scenes));
+        removals = new RemoveObjectController(new RemoveObjectInteractor(
+                new RemoveObjectPresenter(new RemoveObjectViewModel(), model), scenes));
         SimulationController simulation = new SimulationController(new PlayInteractor(scenes, presenter),
                 new StepInteractor(scenes, presenter, new SimplePhysicsEngine()),
                 new StopInteractor(scenes, presenter), new SetSpeedInteractor(scenes, presenter),
@@ -103,6 +119,55 @@ class PlaneTerrainTest {
         assertFalse(view.clockRunning);
         assertEquals("Stopped", view.state.getStatusText());
         assertPlaneWithBall(view.state);
+    }
+
+    @Test
+    void droppingAfterRewindStartsANewHistoryFromTheSelectedFrame() {
+        Ball original = initialScene.getBalls().getFirst();
+        presenter.playRequested();
+        drops.execute(1, 4, 4, 0);
+        drops.execute(2, 8, 8, 0);
+        presenter.clockTicked(0.1);
+        presenter.clockTicked(0.1);
+        int oldEnd = view.state.getHistoryIndex();
+
+        presenter.rewindRequested(0);
+        assertEquals(List.of(original), initialScene.getBalls());
+        drops.execute(2, 6, 6, 0);
+        Ball newDrop = initialScene.getBalls().get(1);
+        assertEquals(1, view.state.getHistoryIndex(), "the slider moves to the drop immediately");
+        assertEquals(2, view.state.getHistoryLength());
+
+        presenter.rewindRequested(0);
+        assertEquals(List.of(original), initialScene.getBalls());
+        presenter.rewindRequested(oldEnd);
+        assertEquals(List.of(original, newDrop), initialScene.getBalls());
+        presenter.playRequested();
+        presenter.clockTicked(0.1);
+        assertEquals(List.of(original, newDrop), initialScene.getBalls());
+        presenter.stopRequested();
+        assertEquals(List.of(original), initialScene.getBalls());
+    }
+
+    @Test
+    void removingAfterRewindKeepsTheRemovedBallOutOfTheNewFuture() {
+        Ball original = initialScene.getBalls().getFirst();
+        presenter.playRequested();
+        drops.execute(1, 4, 4, 0);
+        presenter.clockTicked(0.1);
+        presenter.clockTicked(0.1);
+        int oldLength = view.state.getHistoryLength();
+        presenter.rewindRequested(1);
+
+        removals.removeAt(0, 0, 0);
+        assertEquals(oldLength, view.state.getHistoryLength(), "a missed removal preserves the future");
+        removals.removeAt(4, 4, 0);
+        assertEquals(List.of(original), initialScene.getBalls());
+        presenter.rewindRequested(oldLength - 1);
+        presenter.playRequested();
+        presenter.clockTicked(0.1);
+        assertEquals(List.of(original), initialScene.getBalls());
+        assertEquals(1, view.state.getBalls().size());
     }
 
     @Test

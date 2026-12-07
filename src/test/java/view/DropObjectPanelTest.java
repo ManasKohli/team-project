@@ -2,7 +2,7 @@ package view;
 
 import data_access.InMemorySceneDataAccess;
 import entity.Ball;
-import entity.BallFactory;
+import entity.Balls;
 import entity.Obstacle;
 import entity.Scene;
 import entity.Terrain;
@@ -54,7 +54,7 @@ class DropObjectPanelTest {
                     new SimulationViewModel(SimulationState.from(SceneViewData.from(scene), ""));
             RemoveObjectViewModel remove = new RemoveObjectViewModel();
             DropObjectPanel panel = new DropObjectPanel(new DropObjectController(new DropObjectInteractor(
-                    new BallFactory(), new DropObjectPresenter(drop, simulation), scenes)), drop,
+                    new Balls(), new DropObjectPresenter(drop, simulation), scenes)), drop,
                     new RemoveObjectController(new RemoveObjectInteractor(
                             new RemoveObjectPresenter(remove, simulation), scenes)), remove);
             panel.setSimulationState(SimulationState.from(SceneViewData.from(scene), ""));
@@ -82,7 +82,7 @@ class DropObjectPanelTest {
             SimulationViewModel simulation = new SimulationViewModel(SimulationState.from(SceneViewData.from(empty), ""));
             DropObjectViewModel drop = new DropObjectViewModel();
             DropObjectController controller = new DropObjectController(new DropObjectInteractor(
-                    new BallFactory(), new DropObjectPresenter(drop, simulation), scenes));
+                    new Balls(), new DropObjectPresenter(drop, simulation), scenes));
             RemoveObjectViewModel remove = new RemoveObjectViewModel();
             DropObjectPanel panel = new DropObjectPanel(controller, drop, new RemoveObjectController(
                     new RemoveObjectInteractor(new RemoveObjectPresenter(remove, simulation), scenes)), remove);
@@ -122,8 +122,14 @@ class DropObjectPanelTest {
             assertEquals(1, simulation.getState().getBalls().size());
             assertTrue(drop.wasLastDropSuccessful());
 
+            click(map, MouseEvent.BUTTON1, 100, 100, 2);
+            click(map, MouseEvent.BUTTON1, 100, 100, 3);
+            assertEquals(1, scene.getBalls().size(), "a multi-click gesture drops one ball");
+            assertEquals(1, simulation.getState().getBalls().size());
+
             height.setValue(0);
             click(map, MouseEvent.BUTTON1, 100, 100);
+            assertEquals(2, scene.getBalls().size(), "a separate click at the same spot drops another ball");
             Ball second = scene.getBalls().get(1);
             assertEquals(ground + second.getPreset().getRadius(), second.getPosition().getZ(), 1e-9);
             assertEquals(8, ball.getPosition().getZ() - second.getPosition().getZ(), 1e-9);
@@ -141,7 +147,7 @@ class DropObjectPanelTest {
             RemoveObjectViewModel remove = new RemoveObjectViewModel();
             DropObjectPanel panel = new DropObjectPanel(
                     new DropObjectController(new DropObjectInteractor(
-                            new BallFactory(), new DropObjectPresenter(drop, simulation), scenes)),
+                            new Balls(), new DropObjectPresenter(drop, simulation), scenes)),
                     drop,
                     new RemoveObjectController(new RemoveObjectInteractor(
                             new RemoveObjectPresenter(remove, simulation), scenes)),
@@ -180,7 +186,11 @@ class DropObjectPanelTest {
     }
 
     private static void click(JPanel map, int button, int x, int y) {
-        map.dispatchEvent(new MouseEvent(map, MouseEvent.MOUSE_CLICKED, 0, 0, x, y, 1, false, button));
+        click(map, button, x, y, 1);
+    }
+
+    private static void click(JPanel map, int button, int x, int y, int clickCount) {
+        map.dispatchEvent(new MouseEvent(map, MouseEvent.MOUSE_CLICKED, 0, 0, x, y, clickCount, false, button));
     }
 
     private static <T extends JComponent> T findControl(Container root, Class<T> type, String name) {

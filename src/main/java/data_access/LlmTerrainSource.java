@@ -1,9 +1,9 @@
 package data_access;
 
-import entity.TerrainFeature;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.Strictness;
 import use_case.generate_terrain.TerrainDescription;
 import use_case.generate_terrain.TerrainSource;
 import use_case.generate_terrain.TerrainUnavailableException;
@@ -15,9 +15,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public final class LlmTerrainSource implements TerrainSource {
     static final String ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
@@ -25,6 +23,7 @@ public final class LlmTerrainSource implements TerrainSource {
     private static final int ATTEMPTS = 2;
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
     private static final Duration REPLY_TIMEOUT = Duration.ofSeconds(60);
+    private static final Gson GSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
 
     static final String SYSTEM_PROMPT = """
             You design terrain for a 3D ball-rolling simulator. Reply with only one JSON object, no other text:
@@ -105,10 +104,9 @@ public final class LlmTerrainSource implements TerrainSource {
     }
 
     private String requestBody(String prompt) {
-        JSONArray messages = new JSONArray()
-                .put(new JSONObject().put("role", "system").put("content", SYSTEM_PROMPT))
-                .put(new JSONObject().put("role", "user").put("content", prompt));
-        return new JSONObject().put("model", model).put("messages", messages).toString();
+        AIRequest request = new AIRequest(List.of(
+                new Message("system", SYSTEM_PROMPT), new Message("user", prompt)), model);
+        return GSON.toJson(request);
     }
 
     private Response send(String body) throws TerrainUnavailableException {
@@ -137,9 +135,9 @@ public final class LlmTerrainSource implements TerrainSource {
 
     private static String replyText(Response response) {
         try {
-            JSONArray choices = new JSONObject(response.body()).getJSONArray("choices");
-            return choices.isEmpty() ? "" : choices.getJSONObject(0).getJSONObject("message").optString("content", "");
-        } catch (JSONException e) {
+            AIResponse reply = GSON.fromJson(response.body(), AIResponse.class);
+            return reply == null ? "" : reply.firstContent();
+        } catch (JsonParseException e) {
             return "";
         }
     }
@@ -148,34 +146,14 @@ public final class LlmTerrainSource implements TerrainSource {
         int start = reply.indexOf('{');
         int end = reply.lastIndexOf('}');
         if (start < 0 || end <= start) {
-            throw new TerrainUnavailableException("the reply had no JSON");
+            throw new TerrainUnavailableException("the reply had no JSON object");
         }
         try {
-            JSONObject terrain = new JSONObject(reply.substring(start, end + 1));
-            JSONArray items = terrain.getJSONArray("features");
-            List<TerrainFeature> features = new ArrayList<>();
-            for (int i = 0; i < items.length(); i++) {
-                features.add(feature(items.getJSONObject(i)));
-            }
-            return new TerrainDescription(terrain.optString("name", ""), terrain.optDouble("ground", 0), features);
-        } catch (JSONException e) {
-            throw new TerrainUnavailableException("the JSON was malformed: " + e.getMessage(), e);
+            TerrainReply terrain = GSON.fromJson(reply.substring(start, end + 1), TerrainReply.class);
+            return terrain.toDescription();
+        } catch (JsonParseException | IllegalArgumentException e) {
+            throw new TerrainUnavailableException("the terrain JSON was malformed: " + e.getMessage(), e);
         }
-    }
-
-    private static TerrainFeature feature(JSONObject item) throws TerrainUnavailableException {
-        String kindName = item.getString("kind").trim().toUpperCase(Locale.ROOT);
-        TerrainFeature.Kind kind;
-        try {
-            kind = TerrainFeature.Kind.valueOf(kindName);
-        } catch (IllegalArgumentException e) {
-            throw new TerrainUnavailableException("unknown feature kind " + kindName, e);
-        }
-        double size = item.getDouble("size");
-        String direction = item.has("direction") && !item.isNull("direction")
-                ? item.getString("direction").trim().toUpperCase(Locale.ROOT) : null;
-        return new TerrainFeature(kind, item.getDouble("x"), item.getDouble("y"), size, item.getDouble("height"),
-                direction, item.optDouble("width", size), item.optDouble("depth", size));
     }
 
     private static final class HttpTransport implements Transport {

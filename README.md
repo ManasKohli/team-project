@@ -33,7 +33,7 @@ Generation will run in the background. Invalid responses, timeouts, or network f
 ## Run the preview
 
 1. Open this Maven project in IntelliJ and select JDK 26 as the project SDK.
-2. Run the `main` method in `app.Main`.
+2. Select **Main** from the IntelliJ run configurations and click **Run**. This configuration enables native access for FlatLaf.
 3. **Left-drag** (or middle-drag) in the 3D view to orbit the terrain. Drag sideways to turn (yaw) and vertically to tilt (pitch). Holding **Option** on macOS or **Alt** on other systems while left-dragging also works. With the pointer over the 3D view, scroll physically **down to zoom in** and **up to zoom out** around the terrain centre. The view reverses the wheel input on macOS for Natural scrolling.
 4. Pick a preset under **Drop object**, set its downward speed and **Drop height** (0–20 m above the terrain, default 2 m), and click a spot on the mini-map.
 5. Click **Play** to roll the ball down the hills, **Pause** to hold its current position, and **Stop** to restore the state captured on the first Play. Play after Pause resumes the same run. Drag the **Speed** slider to run the simulation from 0.25× to 4×; the speed is saved with the scene. Drag **Gravity** to change the downward acceleration for every ball on the next physics tick (0–25 m/s², default 9.81). At zero gravity, airborne balls retain their current velocity. Gravity is also saved with the scene.

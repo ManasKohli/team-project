@@ -6,7 +6,7 @@ import entity.SceneSnapshot;
 import java.util.List;
 
 /**
- * Restores a frame recorded since Play. The later frames are kept until the next step,
+ * Restores a frame recorded since Play. The later frames are kept until the next step or ball edit,
  * so the time slider can still move forward again.
  */
 public final class RewindInteractor implements RewindInputBoundary {
