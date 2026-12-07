@@ -1,0 +1,18 @@
+# One sky per line: id | kind | display name | resource path (a cubemap path is its prefix before _ft.jpg etc.)
+sunset | panorama | Sunset clouds | /texture/skybox.jpg
+20250502_170140_0048 | cubemap | Sky 01 (2 May 2025, 17:01) | /texture/cubemaps/20250502_170140_0048
+20250502_192624_0058 | cubemap | Sky 02 (2 May 2025, 19:26) | /texture/cubemaps/20250502_192624_0058
+20250510_195208_0186 | cubemap | Sky 03 (10 May 2025, 19:52) | /texture/cubemaps/20250510_195208_0186
+20250520_211152_0270 | cubemap | Sky 04 (20 May 2025, 21:11) | /texture/cubemaps/20250520_211152_0270
+20250530_174917_0313 | cubemap | Sky 05 (30 May 2025, 17:49) | /texture/cubemaps/20250530_174917_0313
+20250530_175355_0316 | cubemap | Sky 06 (30 May 2025, 17:53) | /texture/cubemaps/20250530_175355_0316
+20250617_202114_0436 | cubemap | Sky 07 (17 Jun 2025, 20:21) | /texture/cubemaps/20250617_202114_0436
+20250624_193846_0602 | cubemap | Sky 08 (24 Jun 2025, 19:38) | /texture/cubemaps/20250624_193846_0602
+20250627_213710_0671 | cubemap | Sky 09 (27 Jun 2025, 21:37) | /texture/cubemaps/20250627_213710_0671
+20250628_145359_0674 | cubemap | Sky 10 (28 Jun 2025, 14:53) | /texture/cubemaps/20250628_145359_0674
+20250701_162804_0694 | cubemap | Sky 11 (1 Jul 2025, 16:28) | /texture/cubemaps/20250701_162804_0694
+20250701_164506_0706 | cubemap | Sky 12 (1 Jul 2025, 16:45) | /texture/cubemaps/20250701_164506_0706
+20250711_134738_0741 | cubemap | Sky 13 (11 Jul 2025, 13:47) | /texture/cubemaps/20250711_134738_0741
+20250717_210302_0772 | cubemap | Sky 14 (17 Jul 2025, 21:03) | /texture/cubemaps/20250717_210302_0772
+20250717_210621_0774 | cubemap | Sky 15 (17 Jul 2025, 21:06) | /texture/cubemaps/20250717_210621_0774
+20250717_211408_0779 | cubemap | Sky 16 (17 Jul 2025, 21:14) | /texture/cubemaps/20250717_211408_0779
