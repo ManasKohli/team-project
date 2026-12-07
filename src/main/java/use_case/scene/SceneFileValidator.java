@@ -9,6 +9,12 @@ public final class SceneFileValidator {
     private SceneFileValidator() {
     }
 
+    /**
+     * Checks that every ball has a named preset with a usable radius, mass, friction and
+     * bounciness.
+     *
+     * @throws SceneFileException if a ball's preset is missing or invalid.
+     */
     public static void checkBallPresets(Scene scene) throws SceneFileException {
         for (Ball ball : scene.getBalls()) {
             ObjectPreset preset = ball.getPreset();

@@ -1,5 +1,10 @@
 package use_case.remove_object;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemorySceneDataAccess;
 import entity.Ball;
 import entity.ObjectPreset;
@@ -9,14 +14,11 @@ import entity.Vector3D;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 class RemoveObjectInteractorTest {
-    private static final ObjectPreset MARBLE = new ObjectPreset("Marble", 0.25, 0.125, 0.85, 0.1, 0xa92111);
-    private static final ObjectPreset BOWLING = new ObjectPreset("Bowling ball", 1.4, 6, 0.28, 0.4, 0xb64732);
+    private static final ObjectPreset MARBLE =
+            new ObjectPreset("Marble", 0.25, 0.125, 0.85, 0.1, 0xa92111);
+    private static final ObjectPreset BOWLING =
+            new ObjectPreset("Bowling ball", 1.4, 6, 0.28, 0.4, 0xb64732);
 
     private Scene scene;
     private RecordingPresenter presenter;
@@ -49,14 +51,14 @@ class RemoveObjectInteractorTest {
     }
 
     @Test
-    void ignoresHeightSoABallInTheAirCanBeRemoved() {
+    void ignoresHeightSoBallInTheAirCanBeRemoved() {
         add(5, 5, 40, MARBLE);
         interactor.removeAt(new RemoveObjectInputData(5, 5, 0));
         assertTrue(scene.getBalls().isEmpty());
     }
 
     @Test
-    void aClickJustOutsideTheBallMissesUnlessTheToleranceReachesIt() {
+    void clickJustOutsideTheBallMissesUnlessTheToleranceReachesIt() {
         add(5, 5, 5, MARBLE);
 
         interactor.removeAt(new RemoveObjectInputData(5.4, 5, 0));
@@ -110,7 +112,8 @@ class RemoveObjectInteractorTest {
 
     @Test
     void rejectsPositionsThatAreNotNumbers() {
-        assertThrows(IllegalArgumentException.class, () -> new RemoveObjectInputData(Double.NaN, 0, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new RemoveObjectInputData(Double.NaN, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> new RemoveObjectInputData(0, 0, -1));
     }
 

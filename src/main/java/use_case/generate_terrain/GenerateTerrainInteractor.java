@@ -4,10 +4,10 @@ import entity.Scene;
 import entity.Terrain;
 import entity.TerrainBuilder;
 import entity.TerrainFeature;
+import java.util.Set;
 import use_case.scene.SceneViewData;
 
-import java.util.Set;
-
+/** Asks a terrain source for a description, checks it, and builds a new scene from it. */
 public final class GenerateTerrainInteractor implements GenerateTerrainInputBoundary {
     static final int MAX_FEATURES = 40;
     static final double MAX_HEIGHT = 50;
@@ -17,8 +17,10 @@ public final class GenerateTerrainInteractor implements GenerateTerrainInputBoun
     private final GenerateTerrainDataAccessInterface dataAccess;
     private final GenerateTerrainOutputBoundary presenter;
 
-    public GenerateTerrainInteractor(TerrainSource source, GenerateTerrainDataAccessInterface dataAccess,
-                                     GenerateTerrainOutputBoundary presenter) {
+    /** Creates the interactor. */
+    public GenerateTerrainInteractor(TerrainSource source,
+            GenerateTerrainDataAccessInterface dataAccess,
+            GenerateTerrainOutputBoundary presenter) {
         this.source = source;
         this.dataAccess = dataAccess;
         this.presenter = presenter;
@@ -88,7 +90,8 @@ public final class GenerateTerrainInteractor implements GenerateTerrainInputBoun
                 return "feature heights must be between 0 and " + (int) MAX_HEIGHT;
             }
             if (feature.getKind() == TerrainFeature.Kind.RAMP
-                    && (feature.getDirection() == null || !DIRECTIONS.contains(feature.getDirection()))) {
+                    && (feature.getDirection() == null
+                            || !DIRECTIONS.contains(feature.getDirection()))) {
                 return "a ramp needs a direction of NORTH, SOUTH, EAST or WEST";
             }
         }

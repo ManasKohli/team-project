@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The balls in a scene at one moment: which balls there were, and where each was and how fast it moved.
- * Restoring puts back exactly that set of balls, so a frame recorded before a ball was dropped
- * (or removed) can still be restored afterwards.
+ * The balls in a scene at one moment: which balls there were, and where each was and how fast it
+ * moved. Restoring puts back exactly that set of balls, so a frame recorded before a ball was
+ * dropped (or removed) can still be restored afterwards.
  */
 public final class SceneSnapshot {
 
@@ -18,6 +18,7 @@ public final class SceneSnapshot {
         this.ballStates = Collections.unmodifiableList(new ArrayList<>(ballStates));
     }
 
+    /** Records which balls the scene holds now and where each is and how fast it moves. */
     public static SceneSnapshot capture(Scene scene) {
         Objects.requireNonNull(scene, "scene");
         List<BallState> states = new ArrayList<>();
@@ -28,8 +29,9 @@ public final class SceneSnapshot {
     }
 
     /**
-     * Makes the scene hold the same balls as when this snapshot was taken, in the same order, each back
-     * at its recorded position and velocity. Balls added since are taken out; balls removed since come back.
+     * Makes the scene hold the same balls as when this snapshot was taken, in the same order, each
+     * back at its recorded position and velocity. Balls added since are taken out; balls removed
+     * since come back.
      */
     public void restore(Scene scene) {
         Objects.requireNonNull(scene, "scene");

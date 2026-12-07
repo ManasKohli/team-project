@@ -1,31 +1,30 @@
 package data_access;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import entity.Ball;
 import entity.ObjectPreset;
 import entity.Obstacle;
 import entity.Scene;
 import entity.Terrain;
 import entity.Vector3D;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import use_case.scene.SceneFileException;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import use_case.scene.SceneFileException;
 
 class FileSceneDataAccessTest {
     @TempDir
     Path directory;
 
     @Test
-    void roundTripsTerrainBallsPresetsAndSettingsThroughAFreshAdapter() throws Exception {
+    void roundTripsTerrainBallsPresetsAndSettingsThroughFreshAdapter() throws Exception {
         FileSceneDataAccess writer = adapter();
         Scene original = writer.getCurrentScene();
         original.setGravity(4.5);
@@ -66,10 +65,10 @@ class FileSceneDataAccessTest {
     }
 
     @Test
-    void roundTripsBuildingsAndTreesThroughAFreshAdapter() throws Exception {
-        Terrain terrain = new Terrain("Town square", 2, new double[][] {{0, 0, 0}, {0, 0, 0}}, List.of(
-                new Obstacle(Obstacle.Kind.BUILDING, 1, 1, 2, 2, 0, 6),
-                new Obstacle(Obstacle.Kind.TREE, 3, 0.5, 1, 1, 0, 4)));
+    void roundTripsBuildingsAndTreesThroughFreshAdapter() throws Exception {
+        Terrain terrain = new Terrain("Town square", 2, new double[][] {{0, 0, 0}, {0, 0, 0}},
+                List.of(new Obstacle(Obstacle.Kind.BUILDING, 1, 1, 2, 2, 0, 6),
+                        new Obstacle(Obstacle.Kind.TREE, 3, 0.5, 1, 1, 0, 4)));
         FileSceneDataAccess writer = new FileSceneDataAccess(
                 new InMemorySceneDataAccess(new Scene(terrain)), new SceneTerrainMapper());
         Path file = directory.resolve("town.json");
@@ -111,7 +110,8 @@ class FileSceneDataAccessTest {
     @Test
     void loadsVersionOneFilesWrittenBeforeObstaclesWereAdded() throws Exception {
         Path file = directory.resolve("legacy.json");
-        Files.writeString(file, """
+        Files.writeString(file,
+                """
                 {"version":1,"terrain":{"name":"Plain","cellSize":1,"heights":[[0,1],[2,3]]},
                  "balls":[],"gravity":9.81,"simSpeed":1}
                 """);
@@ -169,8 +169,10 @@ class FileSceneDataAccessTest {
     }
 
     private static FileSceneDataAccess adapter() {
-        Terrain terrain = new Terrain("Côte and valley", 2.5, new double[][] {{0, 2, 3}, {-4.5, 7, 8.125}});
-        return new FileSceneDataAccess(new InMemorySceneDataAccess(new Scene(terrain)), new SceneTerrainMapper());
+        Terrain terrain =
+                new Terrain("Côte and valley", 2.5, new double[][] {{0, 2, 3}, {-4.5, 7, 8.125}});
+        return new FileSceneDataAccess(new InMemorySceneDataAccess(new Scene(terrain)),
+                new SceneTerrainMapper());
     }
 
     private static void assertVector(Vector3D expected, Vector3D actual) {

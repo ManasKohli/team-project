@@ -14,16 +14,16 @@ import entity.Obstacle;
 import entity.Scene;
 import entity.Terrain;
 import entity.Vector3D;
-import use_case.scene.SceneFileException;
-import use_case.scene.SceneViewData.HeightGrid;
-
 import java.util.ArrayList;
 import java.util.List;
+import use_case.scene.SceneFileException;
+import use_case.scene.SceneViewData.HeightGrid;
 
 /** Maps version 1 scene files to and from domain objects. */
 final class SceneFileJson {
     private static final int VERSION = 1;
-    private static final Gson GSON = new GsonBuilder().setStrictness(Strictness.STRICT).setPrettyPrinting().create();
+    private static final Gson GSON =
+            new GsonBuilder().setStrictness(Strictness.STRICT).setPrettyPrinting().create();
 
     private SceneFileJson() {}
 
@@ -59,7 +59,8 @@ final class SceneFileJson {
         return GSON.toJson(document);
     }
 
-    static Scene decode(String contents, FileSceneDataAccess.TerrainMapper mapper) throws SceneFileException {
+    static Scene decode(String contents, FileSceneDataAccess.TerrainMapper mapper)
+            throws SceneFileException {
         JsonObject document = GSON.fromJson(contents, JsonObject.class);
         if (document == null) {
             throw new JsonParseException("Expected a scene object");
@@ -77,7 +78,8 @@ final class SceneFileJson {
                 heights[row][col] = number(samples.get(col), "height").getAsDouble();
             }
         }
-        HeightGrid grid = new HeightGrid(readString(terrainData, "name"), readDouble(terrainData, "cellSize"), heights);
+        HeightGrid grid = new HeightGrid(readString(terrainData, "name"),
+                readDouble(terrainData, "cellSize"), heights);
         Terrain terrain = mapper.toTerrain(grid);
         if (terrainData.has("obstacles")) {
             List<Obstacle> obstacles = new ArrayList<>();
@@ -85,7 +87,8 @@ final class SceneFileJson {
                 obstacles.add(decodeObstacle(item.getAsJsonObject()));
             }
             if (!obstacles.isEmpty()) {
-                terrain = new Terrain(terrain.getName(), terrain.getCellSize(), terrain.getHeights(), obstacles);
+                terrain = new Terrain(terrain.getName(), terrain.getCellSize(),
+                        terrain.getHeights(), obstacles);
             }
         }
         Scene scene = new Scene(terrain);

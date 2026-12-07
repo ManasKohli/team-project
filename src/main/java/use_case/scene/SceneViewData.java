@@ -4,7 +4,6 @@ import entity.Ball;
 import entity.Obstacle;
 import entity.Scene;
 import entity.Vector3D;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -26,6 +25,7 @@ public final class SceneViewData {
         this.obstacles = List.copyOf(obstacles);
     }
 
+    /** Copies the scene into plain display values, using this grid for the terrain heights. */
     public static SceneViewData from(Scene scene, HeightGrid grid) {
         List<BallData> balls = new ArrayList<>();
         for (Ball ball : scene.getBalls()) {
@@ -71,18 +71,25 @@ public final class SceneViewData {
         return obstacles;
     }
 
+    /** A terrain's heights in metres on a regular grid, with the spacing between grid points. */
     public static final class HeightGrid {
         private final String name;
         private final double cellSize;
         private final double[][] heights;
 
+        /**
+         * Creates a grid, copying the heights. The grid needs at least two rows and columns, all
+         * the same length, and every value must be finite.
+         */
         public HeightGrid(String name, double cellSize, double[][] heights) {
             this.name = Objects.requireNonNull(name, "name");
             if (!Double.isFinite(cellSize) || cellSize <= 0) {
                 throw new IllegalArgumentException("Cell size must be positive and finite");
             }
-            if (heights == null || heights.length < 2 || heights[0] == null || heights[0].length < 2) {
-                throw new IllegalArgumentException("The height grid needs at least two rows and columns");
+            if (heights == null || heights.length < 2 || heights[0] == null
+                    || heights[0].length < 2) {
+                throw new IllegalArgumentException(
+                        "The height grid needs at least two rows and columns");
             }
 
             this.cellSize = cellSize;
@@ -90,7 +97,8 @@ public final class SceneViewData {
             int columns = heights[0].length;
             for (int row = 0; row < heights.length; row++) {
                 if (heights[row] == null || heights[row].length != columns) {
-                    throw new IllegalArgumentException("Height grid rows must have the same length");
+                    throw new IllegalArgumentException(
+                            "Height grid rows must have the same length");
                 }
                 this.heights[row] = heights[row].clone();
                 for (double height : this.heights[row]) {
@@ -117,12 +125,14 @@ public final class SceneViewData {
             return heights[0].length;
         }
 
+        /** Returns the height in metres at this grid point. */
         public double getHeight(int row, int col) {
             return heights[row][col];
         }
     }
 
     /** A building (box) or tree (trunk and round canopy), in metres. */
+    @SuppressWarnings("checkstyle:GoogleNonConstantFieldName") // coordinate names like x and y
     public static final class ObstacleData {
         private final boolean tree;
         private final double x;
@@ -173,6 +183,8 @@ public final class SceneViewData {
         }
     }
 
+    /** A ball's position, radius and colour, in metres. */
+    @SuppressWarnings("checkstyle:GoogleNonConstantFieldName") // coordinate names like x and y
     public static final class BallData {
         private final double x;
         private final double y;

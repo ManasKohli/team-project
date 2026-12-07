@@ -3,8 +3,8 @@ package view;
 import java.awt.image.BufferedImage;
 
 /**
- * A wide photo of the sky above the horizon. It covers half a turn and is mirrored for the other half,
- * so its ends meet without a seam. Below the horizon the sky is reflected, like calm water.
+ * A wide photo of the sky above the horizon. It covers half a turn and is mirrored for the other
+ * half, so its ends meet without a seam. Below the horizon the sky is reflected, like calm water.
  */
 final class PanoramaSky implements SkyTexture {
     /** Below the horizon the reflection is this bright. */
@@ -30,12 +30,14 @@ final class PanoramaSky implements SkyTexture {
     public int colourToward(double x, double y, double z) {
         double azimuth = Math.atan2(x, z);
         double elevation = Math.atan2(y, Math.hypot(x, z));
-        int colour = sample(u(azimuth), 1 - Math.abs(elevation) / elevationSpan);
+        int colour = sample(textureU(azimuth), 1 - Math.abs(elevation) / elevationSpan);
         return elevation >= 0 ? colour : darken(colour, REFLECTION);
     }
 
-    /** Across the photo, 0 to 1: the middle faces forward, and the far half is the photo mirrored. */
-    static double u(double azimuth) {
+    /**
+     * Across the photo, 0 to 1: the middle faces forward, and the far half is the photo mirrored.
+     */
+    static double textureU(double azimuth) {
         if (azimuth > Math.PI / 2) {
             return 1.5 - azimuth / Math.PI;
         }

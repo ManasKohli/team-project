@@ -54,7 +54,7 @@ final class CubemapSky implements SkyTexture {
             pixels = image.getRGB(0, 0, width, height, null, 0, width);
         }
 
-        /** s runs left to right and t top to bottom, each from -1 to 1. */
+        /** Returns the pixel at (s, t), with s left to right and t top to bottom, from -1 to 1. */
         private int sample(double s, double t) {
             int column = Math.clamp((long) ((s + 1) / 2 * width), 0, width - 1);
             int row = Math.clamp((long) ((t + 1) / 2 * height), 0, height - 1);

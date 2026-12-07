@@ -10,6 +10,10 @@ public final class CameraPose {
     public final double pitch;
     public final double zoom;
 
+    /**
+     * Creates the starting view: turned 37 degrees, tilted 34 degrees, with the terrain fitted to
+     * the view.
+     */
     public CameraPose() {
         this(Math.toRadians(37), Math.toRadians(34), 1.0);
     }
@@ -20,12 +24,20 @@ public final class CameraPose {
         this.zoom = zoom;
     }
 
+    /**
+     * Returns this pose turned and tilted by these angles in radians. The tilt stops at straight up
+     * and straight down.
+     */
     public CameraPose orbit(double deltaYaw, double deltaPitch) {
         double nextYaw = Math.IEEEremainder(yaw + deltaYaw, 2 * Math.PI);
         double nextPitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch + deltaPitch));
         return new CameraPose(nextYaw, nextPitch, zoom);
     }
 
+    /**
+     * Returns this pose zoomed in by this many steps, or out for negative steps, within the zoom
+     * limits. Returns this pose when nothing changes.
+     */
     public CameraPose zoomBy(double steps) {
         if (!Double.isFinite(steps)) {
             return this;

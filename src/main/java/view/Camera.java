@@ -28,6 +28,7 @@ final class Camera {
         return towardViewer > 1e-9;
     }
 
+    @SuppressWarnings("checkstyle:GoogleNonConstantFieldName") // coordinate names like x and y
     static final class Point {
         final double x;
         final double y;

@@ -1,9 +1,5 @@
 package data_access;
 
-import use_case.change_skybox.ChangeSkyboxDataAccessInterface;
-import use_case.change_skybox.SkyboxOption;
-
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -16,12 +12,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import javax.imageio.ImageIO;
+import use_case.change_skybox.ChangeSkyboxDataAccessInterface;
+import use_case.change_skybox.SkyboxOption;
 
 /**
- * The skies bundled with the app, listed in a classpath index file, and the one on screen.
- * Each index line is {@code id | panorama or cubemap | display name | resource path}; a cubemap's path is
- * the prefix its six faces share, before {@code _ft.jpg}, {@code _bk.jpg} and so on.
- * The most recently loaded sky's pictures are kept, so switching scenes does not read them again.
+ * The skies bundled with the app, listed in a classpath index file, and the one on screen. Each
+ * index line is {@code id | panorama or cubemap | display name | resource path}; a cubemap's path
+ * is the prefix its six faces share, before {@code _ft.jpg}, {@code _bk.jpg} and so on. The most
+ * recently loaded sky's pictures are kept, so switching scenes does not read them again.
  */
 public final class SkyboxRepository implements ChangeSkyboxDataAccessInterface {
     public static final String DEFAULT_INDEX = "/texture/skyboxes.txt";
@@ -37,10 +36,12 @@ public final class SkyboxRepository implements ChangeSkyboxDataAccessInterface {
     private String cachedId;
     private SkyboxImages cachedImages;
 
+    /** Creates a repository for the skies listed in the default index file. */
     public SkyboxRepository() {
         this(DEFAULT_INDEX);
     }
 
+    /** Creates a repository for the skies listed in this classpath index file. */
     public SkyboxRepository(String indexResource) {
         for (Entry entry : readIndex(indexResource)) {
             entries.put(entry.id, entry);
@@ -66,7 +67,9 @@ public final class SkyboxRepository implements ChangeSkyboxDataAccessInterface {
         currentSkyboxId = skyboxId;
     }
 
-    /** The pictures for a sky, or empty if the id is unknown or a picture is missing or unreadable. */
+    /**
+     * The pictures for a sky, or empty if the id is unknown or a picture is missing or unreadable.
+     */
     public synchronized Optional<SkyboxImages> loadImages(String skyboxId) {
         if (skyboxId != null && skyboxId.equals(cachedId)) {
             return Optional.of(cachedImages);
@@ -76,7 +79,8 @@ public final class SkyboxRepository implements ChangeSkyboxDataAccessInterface {
             return Optional.empty();
         }
         try {
-            SkyboxImages images = entry.cubemap ? readCubemap(entry.path) : SkyboxImages.panorama(readImage(entry.path));
+            SkyboxImages images = entry.cubemap ? readCubemap(entry.path)
+                    : SkyboxImages.panorama(readImage(entry.path));
             cachedId = skyboxId;
             cachedImages = images;
             return Optional.of(images);
@@ -144,7 +148,8 @@ public final class SkyboxRepository implements ChangeSkyboxDataAccessInterface {
             System.err.println("Skybox index not found on the classpath: " + resource);
             return result;
         }
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(in,
+                StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 line = line.strip();
@@ -161,7 +166,8 @@ public final class SkyboxRepository implements ChangeSkyboxDataAccessInterface {
                     System.err.println("Skipping skybox of unknown kind: " + line);
                     continue;
                 }
-                result.add(new Entry(parts[0].strip(), kind.equals("cubemap"), parts[2].strip(), parts[3].strip()));
+                result.add(new Entry(parts[0].strip(), kind.equals("cubemap"), parts[2].strip(),
+                        parts[3].strip()));
             }
         } catch (IOException e) {
             System.err.println("Could not read skybox index " + resource + ": " + e.getMessage());

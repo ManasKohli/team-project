@@ -1,16 +1,15 @@
 package use_case.scene;
 
-import entity.Obstacle;
-import entity.Scene;
-import entity.Terrain;
-import org.junit.jupiter.api.Test;
-import use_case.scene.SceneViewData.ObstacleData;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import entity.Obstacle;
+import entity.Scene;
+import entity.Terrain;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import use_case.scene.SceneViewData.ObstacleData;
 
 class SceneViewDataTest {
 

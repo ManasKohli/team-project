@@ -3,9 +3,9 @@ package view;
 import interface_adapter.simulation.CameraPose;
 
 /**
- * Which way through the sky each pixel of the panel looks, for one camera angle.
- * The terrain is drawn without perspective, so the sky has its own pinhole camera that turns with the
- * terrain's yaw and tilts with a gentler share of its pitch, so the default view still shows the horizon.
+ * Which way through the sky each pixel of the panel looks, for one camera angle. The terrain is
+ * drawn without perspective, so the sky has its own pinhole camera that turns with the terrain's
+ * yaw and tilts with a gentler share of its pitch, so the default view still shows the horizon.
  * Like {@link Camera}, this is drawing math and belongs to the view layer only.
  */
 final class SkyboxProjection {
@@ -35,14 +35,15 @@ final class SkyboxProjection {
         focal = centreY / Math.tan(VERTICAL_FIELD_OF_VIEW / 2);
         double tilt = PITCH_SCALE * Math.clamp(pitch, -Math.PI / 2, Math.PI / 2);
         // {@link Camera} looks toward world angle -pi/2 - yaw and screen right is increasing angle,
-        // so a larger yaw turns the sky camera left and the sky slides right, like the far side of the terrain.
+        // so a larger yaw turns the sky camera left and the sky slides right, like the far side of
+        // the terrain.
         double turn = START_YAW - yaw;
         double cosTurn = Math.cos(turn);
         double sinTurn = Math.sin(turn);
-        double cosTilt = Math.cos(tilt);
-        double sinTilt = Math.sin(tilt);
         rightX = cosTurn;
         rightZ = -sinTurn;
+        double cosTilt = Math.cos(tilt);
+        double sinTilt = Math.sin(tilt);
         upX = sinTilt * sinTurn;
         upY = cosTilt;
         upZ = sinTilt * cosTurn;
@@ -51,7 +52,9 @@ final class SkyboxProjection {
         forwardZ = cosTilt * cosTurn;
     }
 
-    /** Writes the direction through the middle of pixel (column, row) into {@code out}, as x, y, z. */
+    /**
+     * Writes the direction through the middle of pixel (column, row) into {@code out}, as x, y, z.
+     */
     void direction(double column, double row, double[] out) {
         double across = (column + 0.5 - centreX) / focal;
         double rise = (centreY - row - 0.5) / focal;

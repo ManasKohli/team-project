@@ -1,10 +1,10 @@
 package entity;
 
-import entity.TerrainFeature.Kind;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+
+import entity.TerrainFeature.Kind;
+import org.junit.jupiter.api.Test;
 
 class TerrainFeatureTest {
 
@@ -45,7 +45,8 @@ class TerrainFeatureTest {
 
     @Test
     void blockAndTreeAddNoGroundHeight() {
-        assertEquals(0, new TerrainFeature(Kind.BLOCK, 10, 10, 4, 25, null).heightAt(10, 10), DELTA);
+        assertEquals(0,
+                new TerrainFeature(Kind.BLOCK, 10, 10, 4, 25, null).heightAt(10, 10), DELTA);
         assertEquals(0, new TerrainFeature(Kind.TREE, 10, 10, 2, 8, null).heightAt(10, 10), DELTA);
     }
 
@@ -74,8 +75,10 @@ class TerrainFeatureTest {
 
     @Test
     void rampRisesInEachDirection() {
-        assertEquals(8, new TerrainFeature(Kind.RAMP, 10, 10, 4, 8, "NORTH").heightAt(10, 8), DELTA);
-        assertEquals(8, new TerrainFeature(Kind.RAMP, 10, 10, 4, 8, "SOUTH").heightAt(10, 12), DELTA);
+        assertEquals(8,
+                new TerrainFeature(Kind.RAMP, 10, 10, 4, 8, "NORTH").heightAt(10, 8), DELTA);
+        assertEquals(8,
+                new TerrainFeature(Kind.RAMP, 10, 10, 4, 8, "SOUTH").heightAt(10, 12), DELTA);
         assertEquals(8, new TerrainFeature(Kind.RAMP, 10, 10, 4, 8, "WEST").heightAt(8, 10), DELTA);
     }
 

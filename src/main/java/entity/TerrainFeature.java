@@ -1,11 +1,14 @@
 package entity;
 
-// One shape from a terrain description. Positions and sizes are in grid cells, heights in metres.
-// HILL, VALLEY and RAMP shape the ground. BLOCK and TREE become obstacles (see TerrainBuilder)
-// and add no ground height.
-
+/**
+ * One shape from a terrain description. Positions and sizes are in grid cells, heights in metres.
+ * HILL, VALLEY and RAMP shape the ground. BLOCK and TREE become obstacles (see TerrainBuilder) and
+ * add no ground height.
+ */
+@SuppressWarnings("checkstyle:GoogleNonConstantFieldName") // coordinate names like x and y
 public class TerrainFeature {
 
+    /** What shape a feature is. */
     public enum Kind { HILL, VALLEY, RAMP, BLOCK, TREE }
 
     private final Kind kind;
@@ -17,13 +20,15 @@ public class TerrainFeature {
     private final double width;
     private final double depth;
 
-    public TerrainFeature(Kind kind, double x, double y, double size, double height, String direction) {
+    /** Creates a feature with a square footprint of the given size. */
+    public TerrainFeature(Kind kind, double x, double y, double size, double height,
+            String direction) {
         this(kind, x, y, size, height, direction, size, size);
     }
 
     /** A feature with its own footprint, used for BLOCKs that are not square. */
-    public TerrainFeature(Kind kind, double x, double y, double size, double height, String direction,
-                          double width, double depth) {
+    public TerrainFeature(Kind kind, double x, double y, double size, double height,
+            String direction, double width, double depth) {
         this.kind = kind;
         this.width = width;
         this.depth = depth;
@@ -68,6 +73,10 @@ public class TerrainFeature {
         return depth;
     }
 
+    /**
+     * Returns how much this feature raises (or, for a valley, lowers) the ground at grid position
+     * (px, py). BLOCK and TREE return 0.
+     */
     public double heightAt(double px, double py) {
         double dx = px - x;
         double dy = py - y;
@@ -110,6 +119,5 @@ public class TerrainFeature {
                 return 0;
         }
     }
-
 
 }

@@ -2,15 +2,22 @@ package view;
 
 import interface_adapter.change_skybox.ChangeSkyboxController;
 import interface_adapter.change_skybox.SkyboxViewModel;
-import interface_adapter.simulation.CameraPose;
-import interface_adapter.simulation.ScenePresenter;
-import interface_adapter.simulation.SceneView;
-import interface_adapter.simulation.SimulationState;
 import interface_adapter.drop_object.DropObjectController;
 import interface_adapter.drop_object.DropObjectViewModel;
 import interface_adapter.remove_object.RemoveObjectController;
 import interface_adapter.remove_object.RemoveObjectViewModel;
-
+import interface_adapter.simulation.CameraPose;
+import interface_adapter.simulation.ScenePresenter;
+import interface_adapter.simulation.SceneView;
+import interface_adapter.simulation.SimulationState;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.Toolkit;
+import java.awt.event.KeyEvent;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -25,14 +32,6 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.Toolkit;
-import java.awt.event.KeyEvent;
-import java.nio.file.Path;
-import java.util.Locale;
-import java.util.concurrent.ExecutionException;
-import java.util.function.Consumer;
 
 /** Swing implementation of the passive scene view. */
 public final class ScenePanel extends JPanel implements SceneView {
@@ -48,11 +47,20 @@ public final class ScenePanel extends JPanel implements SceneView {
     private static final double MAX_TICK_SECONDS = 0.1;
 
     private final JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 7));
-    /** Holds the template picker above the prompt box; empty until {@link #showTemplatePicker} is called. */
+    /**
+     * Holds the template picker above the prompt box; empty until {@link #showTemplatePicker} is
+     * called.
+     */
     private final JPanel templateSlot = new JPanel(new BorderLayout(0, 6));
-    /** Holds the sky controls between the template picker and the prompt box; empty until they are added. */
+    /**
+     * Holds the sky controls between the template picker and the prompt box; empty until they are
+     * added.
+     */
     private final JPanel skySlot = new JPanel(new BorderLayout());
-    /** Bottom bar: playback buttons on the left, the time slider filling the middle, speed and gravity on the right. */
+    /**
+     * Bottom bar: playback buttons on the left, the time slider filling the middle, speed and
+     * gravity on the right.
+     */
     private final JPanel simulationControls = new JPanel(new BorderLayout(10, 0));
     private final JPanel playback = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 7));
     private final JPanel timeline = new JPanel(new BorderLayout(10, 0));
@@ -75,12 +83,14 @@ public final class ScenePanel extends JPanel implements SceneView {
     private final JLabel gravityLabel = new JLabel();
     private double displayedGravity = Double.NaN;
 
+    /** Creates the panel for one scene. Its parts only show once the add methods are called. */
     public ScenePanel(ScenePresenter presenter, DropObjectController dropController,
                       DropObjectViewModel dropViewModel, RemoveObjectController removeController,
                       RemoveObjectViewModel removeViewModel) {
         super(new BorderLayout());
         terrain = new TerrainView3D(presenter);
-        dropObjects = new DropObjectPanel(dropController, dropViewModel, removeController, removeViewModel);
+        dropObjects = new DropObjectPanel(dropController, dropViewModel, removeController,
+                removeViewModel);
         prompts = new PromptPanel(presenter);
         chooser.setFileFilter(new FileNameExtensionFilter("JSON scene files", "json"));
         JMenuItem loadItem = new JMenuItem("Load Scene...");
@@ -147,18 +157,20 @@ public final class ScenePanel extends JPanel implements SceneView {
         simulationControls.add(settings, BorderLayout.EAST);
     }
 
+    /** Adds the 3D terrain view and the drop-object panel. */
     public void addSimulationView() {
         add(terrain, BorderLayout.CENTER);
         add(dropObjects, BorderLayout.EAST);
     }
 
     /**
-     * Adds the sky picker to the left panel, between the template picker and the prompt box,
-     * and draws the chosen sky behind the 3D terrain. The picker shows once the prompt panel is added.
+     * Adds the sky picker to the left panel, between the template picker and the prompt box, and
+     * draws the chosen sky behind the 3D terrain. The picker shows once the prompt panel is added.
      */
     public void addSkyboxControls(ChangeSkyboxController controller, SkyboxViewModel viewModel,
                                   SkyTextureSource textures) {
-        skySlot.add(new SkyboxPanel(controller, viewModel, textures, terrain::setSkybox), BorderLayout.CENTER);
+        skySlot.add(new SkyboxPanel(controller, viewModel, textures, terrain::setSkybox),
+                BorderLayout.CENTER);
     }
 
     /** Shows the status line (scene name, saved/loaded messages) above the simulation. */
@@ -174,10 +186,12 @@ public final class ScenePanel extends JPanel implements SceneView {
         return fileMenu;
     }
 
+    /** Adds the Play, Pause and Stop buttons and the sliders below the view. */
     public void addSimulationControls() {
         add(simulationControls, BorderLayout.SOUTH);
     }
 
+    /** Adds the left panel with the template picker, the sky picker and the prompt box. */
     public void addPromptPanel() {
         JPanel pickers = new JPanel(new BorderLayout());
         pickers.add(templateSlot, BorderLayout.NORTH);
@@ -244,12 +258,14 @@ public final class ScenePanel extends JPanel implements SceneView {
 
     @Override
     public Path chooseSaveFile() {
-        return chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
+        return chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION
+                ? chooser.getSelectedFile().toPath() : null;
     }
 
     @Override
     public Path chooseLoadFile() {
-        return chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION ? chooser.getSelectedFile().toPath() : null;
+        return chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION
+                ? chooser.getSelectedFile().toPath() : null;
     }
 
     @Override
@@ -278,7 +294,8 @@ public final class ScenePanel extends JPanel implements SceneView {
     }
 
     private int gravityPosition(double acceleration) {
-        return Math.clamp(Math.round(acceleration * GRAVITY_SCALE), gravity.getMinimum(), gravity.getMaximum());
+        return Math.clamp(Math.round(acceleration * GRAVITY_SCALE), gravity.getMinimum(),
+                gravity.getMaximum());
     }
 
     private void showGravity(double acceleration) {

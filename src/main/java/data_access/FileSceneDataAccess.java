@@ -3,11 +3,6 @@ package data_access;
 import com.google.gson.JsonParseException;
 import entity.Scene;
 import entity.Terrain;
-import use_case.load_scene.LoadSceneDataAccessInterface;
-import use_case.save_scene.SaveSceneDataAccessInterface;
-import use_case.scene.SceneFileException;
-import use_case.scene.SceneViewData.HeightGrid;
-
 import java.io.IOException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.FileAlreadyExistsException;
@@ -16,11 +11,20 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import use_case.load_scene.LoadSceneDataAccessInterface;
+import use_case.save_scene.SaveSceneDataAccessInterface;
+import use_case.scene.SceneFileException;
+import use_case.scene.SceneViewData.HeightGrid;
 
-public final class FileSceneDataAccess implements SaveSceneDataAccessInterface, LoadSceneDataAccessInterface {
+/** Saves the current scene to a JSON file and loads scenes back from one. */
+public final class FileSceneDataAccess
+        implements SaveSceneDataAccessInterface, LoadSceneDataAccessInterface {
     private final InMemorySceneDataAccess scenes;
     private final TerrainMapper terrainMapper;
 
+    /**
+     * Creates file storage for the scenes held in memory, using this mapper for terrain heights.
+     */
     public FileSceneDataAccess(InMemorySceneDataAccess scenes, TerrainMapper terrainMapper) {
         this.scenes = scenes;
         this.terrainMapper = terrainMapper;
@@ -28,8 +32,10 @@ public final class FileSceneDataAccess implements SaveSceneDataAccessInterface, 
 
     /** Maps terrain samples between the team entity and the scene file format. */
     public interface TerrainMapper {
+        /** Returns the height grid for this terrain. */
         HeightGrid toHeightGrid(Terrain terrain);
 
+        /** Returns the terrain for this height grid. */
         Terrain toTerrain(HeightGrid grid);
     }
 
@@ -56,7 +62,8 @@ public final class FileSceneDataAccess implements SaveSceneDataAccessInterface, 
     public boolean save(String filePath, Scene scene, boolean overwrite) throws SceneFileException {
         Path path = selectedPath(filePath);
         try {
-            String contents = SceneFileJson.encode(scene, getHeightGrid(scene.getTerrain())) + System.lineSeparator();
+            String contents = SceneFileJson.encode(scene, getHeightGrid(scene.getTerrain()))
+                    + System.lineSeparator();
             return writeFile(path, contents, overwrite);
         } catch (IOException | SecurityException e) {
             throw new SceneFileException("Could not write the scene file.", e);
@@ -74,7 +81,8 @@ public final class FileSceneDataAccess implements SaveSceneDataAccessInterface, 
             throw new SceneFileException("The scene file could not be found.", e);
         } catch (IOException | SecurityException e) {
             throw new SceneFileException("Could not read the scene file.", e);
-        } catch (JsonParseException | IllegalStateException | IllegalArgumentException | ArithmeticException e) {
+        } catch (JsonParseException | IllegalStateException | IllegalArgumentException
+                | ArithmeticException e) {
             throw new SceneFileException("The file does not contain a valid scene.", e);
         }
     }
@@ -91,7 +99,8 @@ public final class FileSceneDataAccess implements SaveSceneDataAccessInterface, 
         }
     }
 
-    private static boolean writeFile(Path path, String contents, boolean overwrite) throws IOException {
+    private static boolean writeFile(Path path, String contents, boolean overwrite)
+            throws IOException {
         Path temp = Files.createTempFile(path.getParent(), "scene-", ".tmp");
         try {
             Files.writeString(temp, contents);
@@ -104,7 +113,8 @@ public final class FileSceneDataAccess implements SaveSceneDataAccessInterface, 
                 }
             }
             try {
-                Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(temp, path, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException e) {
                 Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING);
             }

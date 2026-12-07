@@ -1,14 +1,13 @@
 package entity;
 
-import entity.TerrainFeature.Kind;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.Random;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import entity.TerrainFeature.Kind;
+import java.util.List;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class SimplePhysicsEngineTest {
 
@@ -136,7 +135,8 @@ class SimplePhysicsEngineTest {
     @Test
     void ballStopsAtTheEdge() {
         Terrain terrain = flat();
-        Ball ball = new Ball(new Vector3D(terrain.width() - 1, 10, 0.5), new Vector3D(10, 0, 0), preset(0, 0));
+        Ball ball = new Ball(new Vector3D(terrain.width() - 1, 10, 0.5), new Vector3D(10, 0, 0),
+                preset(0, 0));
         run(sceneWith(terrain, ball), 1);
         assertEquals(terrain.width(), ball.getPosition().getX(), DELTA);
         assertEquals(0, ball.getVelocity().getX(), DELTA);
@@ -162,8 +162,9 @@ class SimplePhysicsEngineTest {
         engine.step(sceneWith(flat(), ball), 0);
         assertEquals(3, ball.getPosition().getZ(), DELTA);
     }
+
     @Test
-    void ballBouncesOffABuildingWall() {
+    void ballBouncesOffBuildingWall() {
         Terrain street = flatWith(building());
         Ball ball = new Ball(new Vector3D(14, 20, 0.5), new Vector3D(6, 0, 0), preset(0.5, 0));
         Scene scene = sceneWith(street, ball);
@@ -184,7 +185,7 @@ class SimplePhysicsEngineTest {
     }
 
     @Test
-    void ballLandsAndRestsOnARoof() {
+    void ballLandsAndRestsOnRoof() {
         Terrain street = flatWith(building());
         Ball ball = new Ball(new Vector3D(20, 20, 10), Vector3D.ZERO, preset(0, 0.4));
         run(sceneWith(street, ball), 2);
@@ -205,7 +206,7 @@ class SimplePhysicsEngineTest {
     }
 
     @Test
-    void ballBouncesOffATreeTrunk() {
+    void ballBouncesOffTreeTrunk() {
         Ball ball = new Ball(new Vector3D(14, 20, 0.5), new Vector3D(6, 0, 0), preset(0.5, 0));
         Scene scene = sceneWith(flatWith(tree()), ball);
         for (int tick = 0; tick < 120; tick++) {
@@ -217,7 +218,7 @@ class SimplePhysicsEngineTest {
     }
 
     @Test
-    void ballBouncesOffATreeCanopy() {
+    void ballBouncesOffTreeCanopy() {
         Ball ball = new Ball(new Vector3D(20, 20, 15), Vector3D.ZERO, preset(0.8, 0));
         Scene scene = sceneWith(flatWith(tree()), ball);
         boolean bouncedAboveTheTree = false;
@@ -235,7 +236,8 @@ class SimplePhysicsEngineTest {
         for (int i = 0; i < 12; i++) {
             double angle = i * Math.PI / 6;
             scene.addBall(new Ball(new Vector3D(74, 34, 25),
-                    new Vector3D(14 * Math.cos(angle), 14 * Math.sin(angle), -3), preset(0.6, 0.2)));
+                    new Vector3D(14 * Math.cos(angle), 14 * Math.sin(angle), -3),
+                    preset(0.6, 0.2)));
         }
         for (int tick = 0; tick < 600; tick++) {
             engine.step(scene, TICK);
@@ -307,7 +309,8 @@ class SimplePhysicsEngineTest {
         double momentum = 4 * heavy.getVelocity().getX() + 1 * light.getVelocity().getX();
         assertEquals(4 * 3 + 1 * -1, momentum, 1e-9);
         double separation = light.getVelocity().getX() - heavy.getVelocity().getX();
-        assertEquals(0.5 * 4, separation, 1e-9, "they leave at bounciness times the speed they met at");
+        assertEquals(0.5 * 4, separation, 1e-9,
+                "they leave at bounciness times the speed they met at");
     }
 
     @Test
@@ -315,12 +318,13 @@ class SimplePhysicsEngineTest {
         Ball lively = ballAt(10, 10, 20, 4, body(1, 1.0));
         Ball dead = ballAt(12, 10, 20, -4, body(1, 0.25));
         run(weightless(lively, dead), 0.5);
-        assertEquals(Math.sqrt(1.0 * 0.25) * 8, dead.getVelocity().getX() - lively.getVelocity().getX(), 1e-9);
+        assertEquals(Math.sqrt(1.0 * 0.25) * 8,
+                dead.getVelocity().getX() - lively.getVelocity().getX(), 1e-9);
     }
 
     @Test
     void eachMaterialBouncesLikeItselfAgainstItself() {
-        for (double e : new double[]{0.28, 0.55, 0.85}) {
+        for (double e : new double[] {0.28, 0.55, 0.85}) {
             Ball a = ballAt(10, 10, 20, 4, body(1, e));
             Ball b = ballAt(12, 10, 20, -4, body(1, e));
             run(weightless(a, b), 0.5);
@@ -329,7 +333,7 @@ class SimplePhysicsEngineTest {
     }
 
     @Test
-    void marbleOffABowlingBallBouncesBetweenTheTwoMaterials() {
+    void marbleOffBowlingBallBouncesBetweenTheTwoMaterials() {
         ObjectPreset marble = new ObjectPreset("Marble", 0.25, 0.125, 0.85, 0, 0);
         ObjectPreset bowling = new ObjectPreset("Bowling ball", 1.4, 6, 0.28, 0, 0);
         Ball small = ballAt(10, 10, 20, 10, marble);
@@ -341,7 +345,7 @@ class SimplePhysicsEngineTest {
     }
 
     @Test
-    void aDeadBallKillsTheBounceEvenAgainstAVeryBouncyOne() {
+    void deadBallKillsTheBounceEvenAgainstVeryBouncyOne() {
         Ball dead = ballAt(10, 10, 20, 4, body(1, 0));
         Ball lively = ballAt(12, 10, 20, -4, body(1, 1));
         run(weightless(dead, lively), 0.5);
@@ -349,14 +353,15 @@ class SimplePhysicsEngineTest {
     }
 
     @Test
-    void lightBallBouncesOffAHeavyOneWhichBarelyMoves() {
+    void lightBallBouncesOffHeavyOneWhichBarelyMoves() {
         ObjectPreset marble = new ObjectPreset("Marble", 0.25, 0.125, 0.85, 0, 0);
         ObjectPreset bowling = new ObjectPreset("Bowling ball", 1.4, 6, 0.28, 0, 0);
         Ball small = ballAt(10, 10, 20, 10, marble);
         Ball big = ballAt(14, 10, 20, 0, bowling);
         run(weightless(small, big), 1);
         assertTrue(small.getVelocity().getX() < 0, "the marble comes back");
-        assertTrue(big.getVelocity().getX() > 0 && big.getVelocity().getX() < 0.5, "the bowling ball barely moves");
+        assertTrue(big.getVelocity().getX() > 0 && big.getVelocity().getX() < 0.5,
+                "the bowling ball barely moves");
     }
 
     @Test
@@ -391,12 +396,13 @@ class SimplePhysicsEngineTest {
         Ball a = ballAt(10, 10, 20, 0, body(1, 0.5));
         Ball b = ballAt(10, 10, 20, 0, body(1, 0.5));
         engine.step(weightless(a, b), TICK);
-        assertTrue(Double.isFinite(a.getPosition().getZ()) && Double.isFinite(b.getPosition().getZ()));
+        assertTrue(Double.isFinite(a.getPosition().getZ())
+                && Double.isFinite(b.getPosition().getZ()));
         assertTrue(gap(a, b) >= -DELTA, "no longer overlapping");
     }
 
     @Test
-    void aBallWithNoMassStillCollidesLikeAOneKilogramBall() {
+    void ballWithNoMassStillCollidesLikeOneKilogramBall() {
         Ball a = ballAt(10, 10, 20, 3, body(0, 0.5));
         Ball b = ballAt(11.5, 10, 20, -3, body(0, 0.5));
         run(weightless(a, b), 0.5);
@@ -405,13 +411,14 @@ class SimplePhysicsEngineTest {
     }
 
     @Test
-    void aFastBallDoesNotPassThroughAnotherBall() {
+    void fastBallDoesNotPassThroughAnotherBall() {
         Ball fast = ballAt(10, 10, 20, 30, body(1, 0.5));
         Ball target = ballAt(14, 10, 20, 0, body(1, 0.5));
         Scene scene = weightless(fast, target);
         for (int tick = 0; tick < 30; tick++) {
             engine.step(scene, TICK);
-            assertTrue(fast.getPosition().getX() < target.getPosition().getX(), "passed through at tick " + tick);
+            assertTrue(fast.getPosition().getX() < target.getPosition().getX(),
+                    "passed through at tick " + tick);
         }
     }
 
@@ -434,16 +441,19 @@ class SimplePhysicsEngineTest {
         Scene scene = new Scene(terrain);
         Random random = new Random(7);
         for (int i = 0; i < 6; i++) {
-            scene.addBall(new Ball(new Vector3D(19 + random.nextDouble() * 0.6, 19 + random.nextDouble() * 0.6, 2 + i * 1.2),
+            scene.addBall(new Ball(new Vector3D(19 + random.nextDouble() * 0.6,
+                    19 + random.nextDouble() * 0.6, 2 + i * 1.2),
                     Vector3D.ZERO, preset(0.3, 0.4)));
         }
         for (int tick = 0; tick < 1800; tick++) {
             engine.step(scene, TICK);
             for (Ball ball : scene.getBalls()) {
                 Vector3D p = ball.getPosition();
-                assertTrue(p.getZ() - 0.5 >= terrain.heightAt(p.getX(), p.getY()) - DELTA, "under the ground at tick " + tick);
+                assertTrue(p.getZ() - 0.5 >= terrain.heightAt(p.getX(), p.getY()) - DELTA,
+                        "under the ground at tick " + tick);
             }
-            assertTrue(worstOverlap(scene) < 0.05, "balls overlap by " + worstOverlap(scene) + " at tick " + tick);
+            assertTrue(worstOverlap(scene) < 0.05,
+                    "balls overlap by " + worstOverlap(scene) + " at tick " + tick);
         }
         assertTrue(worstOverlap(scene) < 1e-3, "no overlap once settled");
         for (Ball ball : scene.getBalls()) {

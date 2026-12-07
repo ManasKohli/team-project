@@ -1,5 +1,12 @@
 package use_case.generate_terrain;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import entity.Ball;
 import entity.ObjectPreset;
 import entity.Scene;
@@ -7,17 +14,9 @@ import entity.Terrain;
 import entity.TerrainFeature;
 import entity.TerrainFeature.Kind;
 import entity.Vector3D;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import use_case.scene.SceneViewData;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GenerateTerrainInteractorTest {
 
@@ -36,7 +35,8 @@ class GenerateTerrainInteractorTest {
         return new TerrainDescription("Hills", 0, List.of(features));
     }
 
-    // Everything one test needs: a fake source, a fake data access holding the start scene, a recording presenter.
+    // Everything one test needs: a fake source, a fake data access holding the start scene, a
+    // recording presenter.
     private static final class Setup {
         private final FakeSource source;
         private final Scene startScene;
@@ -185,7 +185,7 @@ class GenerateTerrainInteractorTest {
     }
 
     @Test
-    void rampWithADirectionIsAccepted() {
+    void rampWithDirectionIsAccepted() {
         Setup setup = new Setup(FakeSource.returning(
                 description(feature(Kind.RAMP, 5, 5, 6, 10, "EAST"))));
         setup.generate("a ski slope");
@@ -271,7 +271,7 @@ class GenerateTerrainInteractorTest {
     }
 
     @Test
-    void notANumberHeightFails() {
+    void nanHeightFails() {
         Setup setup = new Setup(FakeSource.returning(
                 description(feature(Kind.HILL, 12, 30, 8, Double.NaN, null))));
         setup.generate("hills");
@@ -311,7 +311,7 @@ class GenerateTerrainInteractorTest {
     }
 
     @Test
-    void featureWithoutAKindFails() {
+    void featureWithoutKindFails() {
         Setup setup = new Setup(FakeSource.returning(
                 description(feature(null, 10, 10, 4, 20, null))));
         setup.generate("hills");
@@ -319,7 +319,7 @@ class GenerateTerrainInteractorTest {
     }
 
     @Test
-    void rampWithoutADirectionFails() {
+    void rampWithoutDirectionFails() {
         Setup setup = new Setup(FakeSource.returning(
                 description(feature(Kind.RAMP, 5, 5, 6, 10, null))));
         setup.generate("a ski slope");

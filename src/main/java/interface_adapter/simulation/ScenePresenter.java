@@ -3,6 +3,8 @@ package interface_adapter.simulation;
 import interface_adapter.generate_terrain.GenerateTerrainController;
 import interface_adapter.load_scene.LoadSceneController;
 import interface_adapter.save_scene.SaveSceneController;
+import java.nio.file.Path;
+import java.util.Locale;
 import use_case.generate_terrain.GenerateTerrainOutputData;
 import use_case.load_scene.LoadSceneOutputBoundary;
 import use_case.load_scene.LoadSceneOutputData;
@@ -13,12 +15,10 @@ import use_case.simulation.SetSpeedOutputBoundary;
 import use_case.simulation.SimulationOutputBoundary;
 import use_case.simulation.SimulationOutputData;
 
-import java.nio.file.Path;
-import java.util.Locale;
-
 /** Handles user input and receives the use cases' callbacks through their output boundaries. */
 public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneOutputBoundary,
-        SimulationOutputBoundary, SetSpeedOutputBoundary, SetGravityOutputBoundary, SimulationViewModel.Listener {
+        SimulationOutputBoundary, SetSpeedOutputBoundary, SetGravityOutputBoundary,
+        SimulationViewModel.Listener {
     private static final double ORBIT_RADIANS_PER_PIXEL = 0.01;
 
     private final SimulationViewModel viewModel;
@@ -30,6 +30,7 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
     private boolean playing;
     private boolean generating;
 
+    /** Creates a presenter for this view model. Call start before the window opens. */
     public ScenePresenter(SimulationViewModel viewModel) {
         this.viewModel = viewModel;
     }
@@ -44,17 +45,23 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
         viewModel.setListener(this);
     }
 
-    /** Connects the Generate terrain use case. Separate from start so the other wiring is unchanged. */
+    /**
+     * Connects the Generate terrain use case. Separate from start so the other wiring is unchanged.
+     */
     public void setGenerateTerrain(GenerateTerrainController generate) {
         this.generate = generate;
     }
 
+    /**
+     * Starts or resumes the simulation, unless it is already playing or terrain is being generated.
+     */
     public void playRequested() {
         if (!playing && !generating) {
             simulation.play();
         }
     }
 
+    /** Pauses the simulation, keeping the balls where they are. */
     public void pauseRequested() {
         if (playing) {
             playing = false;
@@ -63,18 +70,21 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
         }
     }
 
+    /** Stops the simulation and puts the balls back where they were when Play was first pressed. */
     public void stopRequested() {
         playing = false;
         view.stopClock();
         simulation.stop();
     }
 
+    /** Changes gravity, unless terrain is being generated. */
     public void gravityRequested(double gravity) {
         if (!generating) {
             simulation.setGravity(gravity);
         }
     }
 
+    /** Changes how fast the simulation runs. */
     public void speedRequested(double speed) {
         simulation.setSpeed(speed);
     }
@@ -89,13 +99,17 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
         simulation.rewind(index);
     }
 
+    /** Advances the simulation by this many seconds when it is playing. */
     public void clockTicked(double seconds) {
         if (playing) {
             simulation.step(seconds);
         }
     }
 
-    /** Pauses the simulation and generates terrain in the background. Ignored while one is already running. */
+    /**
+     * Pauses the simulation and generates terrain in the background. Ignored while one is already
+     * running.
+     */
     public void generateRequested(String prompt) {
         if (generate == null || generating) {
             return;
@@ -121,6 +135,10 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
         viewModel.setFileStatus(error);
     }
 
+    /**
+     * Asks the user for a file and saves the scene to it, adding ".json" when the name has no
+     * extension.
+     */
     public void saveRequested() {
         Path path = view.chooseSaveFile();
         if (path != null && path.getFileName() != null) {
@@ -132,6 +150,7 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
         }
     }
 
+    /** Asks the user for a file and loads the scene in it, unless terrain is being generated. */
     public void loadRequested() {
         if (generating) {
             return;
@@ -142,6 +161,7 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
         }
     }
 
+    /** Zooms the camera by this many steps when there is terrain to look at. */
     public void zoomCamera(double steps) {
         if (viewModel.getState().hasTerrain()) {
             CameraPose current = viewModel.getCamera();
@@ -152,10 +172,15 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
         }
     }
 
+    /**
+     * Turns and tilts the camera by a mouse drag of this many pixels when there is terrain to look
+     * at.
+     */
     public void orbitCamera(int deltaX, int deltaY) {
         if (viewModel.getState().hasTerrain()) {
             CameraPose pose = viewModel.getCamera();
-            viewModel.setCamera(pose.orbit(-deltaX * ORBIT_RADIANS_PER_PIXEL, deltaY * ORBIT_RADIANS_PER_PIXEL));
+            viewModel.setCamera(pose.orbit(-deltaX * ORBIT_RADIANS_PER_PIXEL,
+                    deltaY * ORBIT_RADIANS_PER_PIXEL));
         }
     }
 
@@ -165,17 +190,18 @@ public final class ScenePresenter implements SaveSceneOutputBoundary, LoadSceneO
     }
 
     @Override
+    public void prepareSuccessView(LoadSceneOutputData output) {
+        playing = false;
+        view.stopClock();
+        viewModel.setState(SimulationState.from(output.getScene(),
+                "Loaded " + output.getFileName()));
+    }
+
+    @Override
     public void prepareOverwriteView(SaveSceneOutputData output) {
         if (view.confirmOverwrite(output.getFileName())) {
             save.execute(Path.of(output.getFilePath()), true);
         }
-    }
-
-    @Override
-    public void prepareSuccessView(LoadSceneOutputData output) {
-        playing = false;
-        view.stopClock();
-        viewModel.setState(SimulationState.from(output.getScene(), "Loaded " + output.getFileName()));
     }
 
     @Override

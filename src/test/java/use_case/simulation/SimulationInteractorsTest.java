@@ -1,5 +1,11 @@
 package use_case.simulation;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import entity.Ball;
 import entity.ObjectPreset;
 import entity.PhysicsEngine;
@@ -7,20 +13,14 @@ import entity.Scene;
 import entity.SceneSnapshot;
 import entity.TerrainBuilder;
 import entity.Vector3D;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 class SimulationInteractorsTest {
-    private static final ObjectPreset PRESET = new ObjectPreset("Marble", 0.5, 1, 0.2, 0.3, 0x3366cc);
+    private static final ObjectPreset PRESET =
+            new ObjectPreset("Marble", 0.5, 1, 0.2, 0.3, 0x3366cc);
 
     private final FakeDataAccess data = new FakeDataAccess();
     private final RecordingPresenter presenter = new RecordingPresenter();
@@ -62,7 +62,7 @@ class SimulationInteractorsTest {
     }
 
     @Test
-    void eachStepAppendsAFrameAfterTheStart() {
+    void eachStepAppendsFrameAfterTheStart() {
         new PlayInteractor(data, presenter).play();
         new StepInteractor(data, presenter, engine).step(0.1);
         new StepInteractor(data, presenter, engine).step(0.1);
@@ -83,7 +83,8 @@ class SimulationInteractorsTest {
 
         assertEquals(5, ball.getPosition().getX(), 1e-12, "the ball goes back to where it started");
         assertEquals(0, presenter.lastRewind.getHistoryIndex());
-        assertEquals(3, presenter.lastRewind.getHistoryLength(), "rewinding alone keeps the later frames");
+        assertEquals(3, presenter.lastRewind.getHistoryLength(),
+                "rewinding alone keeps the later frames");
     }
 
     @Test
@@ -102,14 +103,14 @@ class SimulationInteractorsTest {
     }
 
     @Test
-    void rewindIsANoOpWhenNothingHasBeenRecorded() {
+    void rewindDoesNothingWhenNothingWasRecorded() {
         new RewindInteractor(data, presenter).rewind(0);
         assertEquals(5, ball.getPosition().getX(), 1e-12);
         assertNull(presenter.lastRewind);
     }
 
     @Test
-    void steppingAfterARewindDropsTheDiscardedFutureFrames() {
+    void steppingAfterRewindDropsTheDiscardedFutureFrames() {
         new PlayInteractor(data, presenter).play();
         new StepInteractor(data, presenter, engine).step(0.1);
         new StepInteractor(data, presenter, engine).step(0.1);
@@ -117,8 +118,10 @@ class SimulationInteractorsTest {
 
         new StepInteractor(data, presenter, engine).step(0.1);
 
-        assertEquals(6, ball.getPosition().getX(), 1e-12, "stepping continues from the rewound frame");
-        assertEquals(2, data.getHistory().size(), "the old future frames are replaced, not kept alongside the new one");
+        assertEquals(6, ball.getPosition().getX(), 1e-12,
+                "stepping continues from the rewound frame");
+        assertEquals(2, data.getHistory().size(),
+                "the old future frames are replaced, not kept alongside the new one");
         assertEquals(1, presenter.lastStep.getHistoryIndex());
         assertEquals(2, presenter.lastStep.getHistoryLength());
     }
@@ -141,7 +144,7 @@ class SimulationInteractorsTest {
     }
 
     @Test
-    void rewindingPastADropTakesTheBallOutAndScrubbingForwardPutsTheSameBallBack() {
+    void rewindingPastDropTakesTheBallOutAndScrubbingForwardPutsTheSameBallBack() {
         new PlayInteractor(data, presenter).play();
         new StepInteractor(data, presenter, engine).step(0.1);
         Ball dropped = new Ball(new Vector3D(2, 2, 0.5), Vector3D.ZERO, PRESET);
@@ -150,19 +153,24 @@ class SimulationInteractorsTest {
         RewindInteractor rewind = new RewindInteractor(data, presenter);
 
         rewind.rewind(0);
-        assertEquals(List.of(ball), data.scene.getBalls(), "the ball dropped later is not there at the start");
-        assertEquals(5, ball.getPosition().getX(), 1e-12, "the first ball goes back to where it started");
-        assertEquals(0, presenter.lastRewind.getHistoryIndex(), "the slider position is reported back");
+        assertEquals(List.of(ball), data.scene.getBalls(),
+                "the ball dropped later is not there at the start");
+        assertEquals(5, ball.getPosition().getX(), 1e-12,
+                "the first ball goes back to where it started");
+        assertEquals(0, presenter.lastRewind.getHistoryIndex(),
+                "the slider position is reported back");
         assertEquals(1, presenter.lastRewind.getBalls().size());
 
         rewind.rewind(2);
-        assertEquals(List.of(ball, dropped), data.scene.getBalls(), "the same dropped ball returns");
-        assertEquals(3, dropped.getPosition().getX(), 1e-12, "at the position recorded after the drop");
+        assertEquals(List.of(ball, dropped), data.scene.getBalls(),
+                "the same dropped ball returns");
+        assertEquals(3, dropped.getPosition().getX(), 1e-12,
+                "at the position recorded after the drop");
         assertEquals(2, presenter.lastRewind.getHistoryIndex());
     }
 
     @Test
-    void rewindingPastARemovalBringsTheBallBack() {
+    void rewindingPastRemovalBringsTheBallBack() {
         new PlayInteractor(data, presenter).play();
         new StepInteractor(data, presenter, engine).step(0.1);
         data.scene.removeBall(ball);

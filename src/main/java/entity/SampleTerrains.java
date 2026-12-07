@@ -2,8 +2,7 @@ package entity;
 
 import entity.TerrainFeature.Kind;
 
-// Hardcoded terrains for development and tests, so nobody has to wait for the LLM.
-
+/** Hardcoded terrains for development and tests, so nobody has to wait for the LLM. */
 public final class SampleTerrains {
 
     private SampleTerrains() {

@@ -1,5 +1,9 @@
 package view;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemorySceneDataAccess;
 import entity.Ball;
 import entity.Balls;
@@ -14,30 +18,25 @@ import interface_adapter.remove_object.RemoveObjectPresenter;
 import interface_adapter.remove_object.RemoveObjectViewModel;
 import interface_adapter.simulation.SimulationState;
 import interface_adapter.simulation.SimulationViewModel;
-import org.junit.jupiter.api.Test;
-import use_case.drop_object.DropObjectInteractor;
-import use_case.remove_object.RemoveObjectInteractor;
-import use_case.scene.SceneViewData;
-
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Graphics2D;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.SwingUtilities;
-import java.awt.Component;
-import java.awt.Color;
-import java.awt.Container;
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
-import java.awt.event.MouseEvent;
-import java.util.ArrayDeque;
-import java.util.Collections;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import use_case.drop_object.DropObjectInteractor;
+import use_case.remove_object.RemoveObjectInteractor;
+import use_case.scene.SceneViewData;
 
 class DropObjectPanelTest {
     @Test
@@ -53,8 +52,9 @@ class DropObjectPanelTest {
             SimulationViewModel simulation =
                     new SimulationViewModel(SimulationState.from(SceneViewData.from(scene), ""));
             RemoveObjectViewModel remove = new RemoveObjectViewModel();
-            DropObjectPanel panel = new DropObjectPanel(new DropObjectController(new DropObjectInteractor(
-                    new Balls(), new DropObjectPresenter(drop, simulation), scenes)), drop,
+            DropObjectPanel panel = new DropObjectPanel(
+                    new DropObjectController(new DropObjectInteractor(
+                            new Balls(), new DropObjectPresenter(drop, simulation), scenes)), drop,
                     new RemoveObjectController(new RemoveObjectInteractor(
                             new RemoveObjectPresenter(remove, simulation), scenes)), remove);
             panel.setSimulationState(SimulationState.from(SceneViewData.from(scene), ""));
@@ -68,9 +68,11 @@ class DropObjectPanelTest {
 
             Color building = new Color(image.getRGB(100, 100));
             assertTrue(Math.abs(building.getRed() - building.getGreen()) < 20
-                    && Math.abs(building.getGreen() - building.getBlue()) < 20, "building is grey: " + building);
+                    && Math.abs(building.getGreen() - building.getBlue()) < 20,
+                    "building is grey: " + building);
             Color tree = new Color(image.getRGB(46, 46));
-            assertTrue(tree.getGreen() > tree.getRed() + 20 && tree.getGreen() < 120, "tree is dark green: " + tree);
+            assertTrue(tree.getGreen() > tree.getRed() + 20 && tree.getGreen() < 120,
+                    "tree is dark green: " + tree);
         });
     }
 
@@ -79,13 +81,16 @@ class DropObjectPanelTest {
         SwingUtilities.invokeAndWait(() -> {
             Scene empty = new Scene();
             InMemorySceneDataAccess scenes = new InMemorySceneDataAccess(empty);
-            SimulationViewModel simulation = new SimulationViewModel(SimulationState.from(SceneViewData.from(empty), ""));
+            SimulationViewModel simulation =
+                    new SimulationViewModel(SimulationState.from(SceneViewData.from(empty), ""));
             DropObjectViewModel drop = new DropObjectViewModel();
             DropObjectController controller = new DropObjectController(new DropObjectInteractor(
                     new Balls(), new DropObjectPresenter(drop, simulation), scenes));
             RemoveObjectViewModel remove = new RemoveObjectViewModel();
-            DropObjectPanel panel = new DropObjectPanel(controller, drop, new RemoveObjectController(
-                    new RemoveObjectInteractor(new RemoveObjectPresenter(remove, simulation), scenes)), remove);
+            DropObjectPanel panel = new DropObjectPanel(controller, drop,
+                    new RemoveObjectController(new RemoveObjectInteractor(
+                            new RemoveObjectPresenter(remove, simulation), scenes)),
+                    remove);
             simulation.setListener((state, camera) -> panel.setSimulationState(state));
 
             JPanel map = findControl(panel, JPanel.class, "Drop location");
@@ -95,7 +100,8 @@ class DropObjectPanelTest {
             click(map, MouseEvent.BUTTON1, 100, 100);
             assertTrue(empty.getBalls().isEmpty());
 
-            Terrain terrain = new Terrain("Wide slope", 2, new double[][] {{1, 2, 3, 4}, {2, 3, 4, 5}});
+            Terrain terrain =
+                    new Terrain("Wide slope", 2, new double[][] {{1, 2, 3, 4}, {2, 3, 4, 5}});
             Scene scene = new Scene(terrain);
             scenes.replaceCurrentScene(scene);
             simulation.setState(SimulationState.from(SceneViewData.from(scene), ""));
@@ -118,7 +124,8 @@ class DropObjectPanelTest {
             assertEquals(3.0, ball.getPosition().getX(), 0.05);
             assertEquals(1.0, ball.getPosition().getY(), 0.05);
             double ground = terrain.heightAt(ball.getPosition().getX(), ball.getPosition().getY());
-            assertEquals(ground + ball.getPreset().getRadius() + 8, ball.getPosition().getZ(), 1e-9);
+            assertEquals(ground + ball.getPreset().getRadius() + 8,
+                    ball.getPosition().getZ(), 1e-9);
             assertEquals(1, simulation.getState().getBalls().size());
             assertTrue(drop.wasLastDropSuccessful());
 
@@ -129,20 +136,23 @@ class DropObjectPanelTest {
 
             height.setValue(0);
             click(map, MouseEvent.BUTTON1, 100, 100);
-            assertEquals(2, scene.getBalls().size(), "a separate click at the same spot drops another ball");
+            assertEquals(2, scene.getBalls().size(),
+                    "a separate click at the same spot drops another ball");
             Ball second = scene.getBalls().get(1);
-            assertEquals(ground + second.getPreset().getRadius(), second.getPosition().getZ(), 1e-9);
+            assertEquals(ground + second.getPreset().getRadius(),
+                    second.getPosition().getZ(), 1e-9);
             assertEquals(8, ball.getPosition().getZ() - second.getPosition().getZ(), 1e-9);
         });
     }
 
     @Test
-    void rightClickingABallRemovesItAndTheClearButtonRemovesTheRest() throws Exception {
+    void rightClickingBallRemovesItAndTheClearButtonRemovesTheRest() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             Terrain terrain = new Terrain("Flat", 2, new double[11][11]);
             Scene scene = new Scene(terrain);
             InMemorySceneDataAccess scenes = new InMemorySceneDataAccess(scene);
-            SimulationViewModel simulation = new SimulationViewModel(SimulationState.from(SceneViewData.from(scene), ""));
+            SimulationViewModel simulation =
+                    new SimulationViewModel(SimulationState.from(SceneViewData.from(scene), ""));
             DropObjectViewModel drop = new DropObjectViewModel();
             RemoveObjectViewModel remove = new RemoveObjectViewModel();
             DropObjectPanel panel = new DropObjectPanel(
@@ -159,7 +169,7 @@ class DropObjectPanelTest {
             map.setSize(201, 201);
             JButton clear = findControl(panel, JButton.class, "Clear all balls");
             assertFalse(clear.isEnabled(), "nothing to clear yet");
-            java.awt.Dimension size = panel.getPreferredSize();
+            final java.awt.Dimension size = panel.getPreferredSize();
 
             click(map, MouseEvent.BUTTON1, 50, 50);
             click(map, MouseEvent.BUTTON1, 150, 150);
@@ -170,7 +180,8 @@ class DropObjectPanelTest {
             click(map, MouseEvent.BUTTON3, 100, 150);
             assertEquals(3, scene.getBalls().size(), "right-clicking empty ground removes nothing");
             assertEquals("No ball there", remove.getStatusMessage());
-            assertEquals(size, panel.getPreferredSize(), "a new hint message must not resize the panel");
+            assertEquals(size, panel.getPreferredSize(),
+                    "a new hint message must not resize the panel");
 
             click(map, MouseEvent.BUTTON3, 150, 150);
             assertEquals(2, scene.getBalls().size());
@@ -190,16 +201,19 @@ class DropObjectPanelTest {
     }
 
     private static void click(JPanel map, int button, int x, int y, int clickCount) {
-        map.dispatchEvent(new MouseEvent(map, MouseEvent.MOUSE_CLICKED, 0, 0, x, y, clickCount, false, button));
+        map.dispatchEvent(new MouseEvent(map, MouseEvent.MOUSE_CLICKED, 0, 0, x, y, clickCount,
+                false, button));
     }
 
-    private static <T extends JComponent> T findControl(Container root, Class<T> type, String name) {
+    private static <T
+            extends JComponent> T findControl(Container root, Class<T> type, String name) {
         ArrayDeque<Component> components = new ArrayDeque<>();
         components.add(root);
         while (!components.isEmpty()) {
             Component component = components.remove();
             if (type.isInstance(component)
-                    && (name == null || name.equals(component.getAccessibleContext().getAccessibleName()))) {
+                    && (name == null
+                            || name.equals(component.getAccessibleContext().getAccessibleName()))) {
                 return type.cast(component);
             }
             if (component instanceof Container container) {

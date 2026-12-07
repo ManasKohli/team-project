@@ -82,8 +82,8 @@
                     <configLocation>checkstyle.xml</configLocation>
                     <consoleOutput>true</consoleOutput>
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
-                    <!-- Report violations without failing the build until the existing ones are fixed -->
-                    <failOnViolation>false</failOnViolation>
+                    <!-- Fail the build on any violation -->
+                    <failOnViolation>true</failOnViolation>
                     <violationSeverity>warning</violationSeverity>
                 </configuration>
                 <executions>

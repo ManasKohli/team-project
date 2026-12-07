@@ -1,10 +1,9 @@
 package interface_adapter.generate_terrain;
 
 import interface_adapter.simulation.ScenePresenter;
+import java.util.concurrent.Executor;
 import use_case.generate_terrain.GenerateTerrainOutputBoundary;
 import use_case.generate_terrain.GenerateTerrainOutputData;
-
-import java.util.concurrent.Executor;
 
 /**
  * Receives the use case's result and hands it to the scene presenter.
@@ -15,6 +14,7 @@ public final class GenerateTerrainPresenter implements GenerateTerrainOutputBoun
     private final ScenePresenter scene;
     private final Executor screenThread;
 
+    /** Creates a presenter that hands results to the scene presenter on the screen's thread. */
     public GenerateTerrainPresenter(ScenePresenter scene, Executor screenThread) {
         this.scene = scene;
         this.screenThread = screenThread;

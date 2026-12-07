@@ -1,15 +1,16 @@
 package data_access;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import entity.TerrainFeature;
 import entity.TerrainFeature.Kind;
-import org.junit.jupiter.api.Test;
-import use_case.generate_terrain.TerrainDescription;
-import use_case.generate_terrain.TerrainUnavailableException;
-
 import java.io.IOException;
 import java.net.http.HttpTimeoutException;
 import java.util.ArrayDeque;
@@ -17,16 +18,15 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import use_case.generate_terrain.TerrainDescription;
+import use_case.generate_terrain.TerrainUnavailableException;
 
 class LlmTerrainSourceTest {
     private static final double DELTA = 1e-9;
 
-    private static final String TOWN_JSON = """
+    private static final String TOWN_JSON =
+            """
             {
               "name": "Hilly town",
               "ground": 2,
@@ -36,7 +36,8 @@ class LlmTerrainSourceTest {
                 { "kind": "BLOCK", "x": 30, "y": 40, "size": 4, "height": 15, "width": 6, "depth": 3 },
                 { "kind": "TREE",  "x": 20, "y": 40, "size": 2, "height": 8 }
               ]
-            }""";
+            }\
+            """;
 
     /** Replays canned replies and records what was sent. */
     private static final class FakeTransport implements LlmTerrainSource.Transport {
@@ -51,7 +52,8 @@ class LlmTerrainSourceTest {
 
         FakeTransport replyWithContent(String content) {
             var message = Map.of("role", "assistant", "content", content);
-            return reply(200, new Gson().toJson(Map.of("choices", List.of(Map.of("message", message)))));
+            return reply(200,
+                    new Gson().toJson(Map.of("choices", List.of(Map.of("message", message)))));
         }
 
         FakeTransport fail(IOException error) {
@@ -88,14 +90,16 @@ class LlmTerrainSourceTest {
         JsonObject system = messages.get(0).getAsJsonObject();
         JsonObject user = messages.get(1).getAsJsonObject();
         assertEquals("system", system.get("role").getAsString());
-        assertTrue(system.get("content").getAsString().contains("TREE"), "system prompt lists the kinds");
+        assertTrue(system.get("content").getAsString().contains("TREE"),
+                "system prompt lists the kinds");
         assertEquals("user", user.get("role").getAsString());
         assertEquals("a small hilly town", user.get("content").getAsString());
     }
 
     @Test
-    void turnsTheReplyIntoATerrainDescription() throws Exception {
-        TerrainDescription description = source(new FakeTransport().replyWithContent(TOWN_JSON)).describe("town");
+    void turnsTheReplyIntoTerrainDescription() throws Exception {
+        TerrainDescription description =
+                source(new FakeTransport().replyWithContent(TOWN_JSON)).describe("town");
 
         assertEquals("Hilly town", description.getName());
         assertEquals(2, description.getGround(), DELTA);
@@ -125,15 +129,19 @@ class LlmTerrainSourceTest {
     @Test
     void acceptsJsonWrappedInTextOrCodeFences() throws Exception {
         String wrapped = "Here is your terrain:\n```json\n" + TOWN_JSON + "\n```\nEnjoy!";
-        assertEquals(4, source(new FakeTransport().replyWithContent(wrapped)).describe("town").getFeatures().size());
+        assertEquals(4, source(new FakeTransport().replyWithContent(wrapped))
+                .describe("town").getFeatures().size());
     }
 
     @Test
     void acceptsLowerCaseKindsAndDirections() throws Exception {
-        String json = """
+        String json =
+                """
                 {"name": "x", "ground": 0, "features": [
-                  {"kind": "ramp", "x": 1, "y": 1, "size": 2, "height": 3, "direction": "north"}]}""";
-        TerrainFeature ramp = source(new FakeTransport().replyWithContent(json)).describe("x").getFeatures().get(0);
+                  {"kind": "ramp", "x": 1, "y": 1, "size": 2, "height": 3, "direction": "north"}]}\
+                """;
+        TerrainFeature ramp = source(new FakeTransport().replyWithContent(json)).describe("x")
+                .getFeatures().get(0);
         assertEquals(Kind.RAMP, ramp.getKind());
         assertEquals("NORTH", ramp.getDirection());
     }
@@ -143,7 +151,8 @@ class LlmTerrainSourceTest {
         FakeTransport transport = new FakeTransport();
         for (String key : new String[] {null, "", "  "}) {
             TerrainUnavailableException error = assertThrows(TerrainUnavailableException.class,
-                    () -> new LlmTerrainSource(key, "openrouter/free", transport).describe("hills"));
+                    () -> new LlmTerrainSource(key, "openrouter/free", transport)
+                            .describe("hills"));
             assertTrue(error.getMessage().contains("LLM_API_KEY"), error.getMessage());
         }
         assertTrue(transport.bodies.isEmpty());
@@ -151,14 +160,16 @@ class LlmTerrainSourceTest {
 
     @Test
     void retriesOnceWhenTheReplyIsNotUsable() throws Exception {
-        FakeTransport transport = new FakeTransport().replyWithContent("Sorry, I can't draw maps.").replyWithContent(TOWN_JSON);
+        FakeTransport transport = new FakeTransport().replyWithContent("Sorry, I can't draw maps.")
+                .replyWithContent(TOWN_JSON);
         assertEquals(4, source(transport).describe("town").getFeatures().size());
         assertEquals(2, transport.bodies.size());
     }
 
     @Test
     void givesUpAfterTwoUnusableReplies() {
-        FakeTransport transport = new FakeTransport().replyWithContent("no json here").replyWithContent("{ broken");
+        FakeTransport transport =
+                new FakeTransport().replyWithContent("no json here").replyWithContent("{ broken");
         TerrainUnavailableException error = assertThrows(TerrainUnavailableException.class,
                 () -> source(transport).describe("town"));
         assertTrue(error.getMessage().contains("usable"), error.getMessage());
@@ -167,15 +178,23 @@ class LlmTerrainSourceTest {
 
     @Test
     void rejectsUnknownKindsAndMissingNumbers() {
-        String unknownKind = """
-                {"name": "x", "ground": 0, "features": [{"kind": "VOLCANO", "x": 1, "y": 1, "size": 2, "height": 3}]}""";
-        String missingHeight = """
-                {"name": "x", "ground": 0, "features": [{"kind": "HILL", "x": 1, "y": 1, "size": 2}]}""";
-        String noFeatures = """
-                {"name": "x", "ground": 0}""";
+        String unknownKind =
+                """
+                {"name": "x", "ground": 0, "features": [{"kind": "VOLCANO", "x": 1, "y": 1, "size": 2, "height": 3}]}\
+                """;
+        String missingHeight =
+                """
+                {"name": "x", "ground": 0, "features": [{"kind": "HILL", "x": 1, "y": 1, "size": 2}]}\
+                """;
+        String noFeatures =
+                """
+                {"name": "x", "ground": 0}\
+                """;
         for (String reply : new String[] {unknownKind, missingHeight, noFeatures}) {
-            FakeTransport transport = new FakeTransport().replyWithContent(reply).replyWithContent(reply);
-            assertThrows(TerrainUnavailableException.class, () -> source(transport).describe("x"), reply);
+            FakeTransport transport =
+                    new FakeTransport().replyWithContent(reply).replyWithContent(reply);
+            assertThrows(TerrainUnavailableException.class,
+                    () -> source(transport).describe("x"), reply);
         }
     }
 
@@ -195,14 +214,17 @@ class LlmTerrainSourceTest {
 
     @Test
     void replyWithNoChoicesFails() {
-        FakeTransport transport = new FakeTransport().reply(200, "{\"choices\": []}").reply(200, "{\"choices\": []}");
+        FakeTransport transport =
+                new FakeTransport().reply(200, "{\"choices\": []}").reply(200, "{\"choices\": []}");
         assertThrows(TerrainUnavailableException.class, () -> source(transport).describe("x"));
     }
 
     @Test
     void retriesMalformedOrIncompleteResponseEnvelopes() throws Exception {
-        for (String body : List.of("{", "null", "{}", "{\"choices\":[null]}", "{\"choices\":[{\"message\":{}}]}")) {
-            FakeTransport transport = new FakeTransport().reply(200, body).replyWithContent(TOWN_JSON);
+        for (String body : List.of("{", "null", "{}", "{\"choices\":[null]}",
+                "{\"choices\":[{\"message\":{}}]}")) {
+            FakeTransport transport =
+                    new FakeTransport().reply(200, body).replyWithContent(TOWN_JSON);
             assertEquals("Hilly town", source(transport).describe("town").getName(), body);
             assertEquals(2, transport.bodies.size());
         }
@@ -211,7 +233,8 @@ class LlmTerrainSourceTest {
     @Test
     void networkProblemsBecomeTerrainUnavailable() {
         TerrainUnavailableException timeout = assertThrows(TerrainUnavailableException.class,
-                () -> source(new FakeTransport().fail(new HttpTimeoutException("slow"))).describe("x"));
+                () -> source(new FakeTransport().fail(new HttpTimeoutException("slow")))
+                        .describe("x"));
         assertTrue(timeout.getMessage().contains("too long"), timeout.getMessage());
 
         TerrainUnavailableException offline = assertThrows(TerrainUnavailableException.class,

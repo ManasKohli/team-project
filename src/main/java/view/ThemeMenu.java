@@ -4,12 +4,11 @@ import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.intellijthemes.FlatHighContrastIJTheme;
-
+import java.util.function.Supplier;
+import java.util.prefs.Preferences;
 import javax.swing.ButtonGroup;
 import javax.swing.JMenu;
 import javax.swing.JRadioButtonMenuItem;
-import java.util.function.Supplier;
-import java.util.prefs.Preferences;
 
 /**
  * A "Theme" menu that switches the whole app between FlatLaf themes while it runs,
@@ -33,6 +32,7 @@ public final class ThemeMenu {
             this.lookAndFeel = lookAndFeel;
         }
 
+        /** Returns the name shown in the menu. */
         public String label() {
             return label;
         }
@@ -41,7 +41,9 @@ public final class ThemeMenu {
     private ThemeMenu() {
     }
 
-    /** The theme saved last time, or Light if none was saved (or the saved one no longer exists). */
+    /**
+     * The theme saved last time, or Light if none was saved (or the saved one no longer exists).
+     */
     public static Theme savedTheme() {
         String saved = PREFERENCES.get(THEME_KEY, Theme.LIGHT.name());
         try {

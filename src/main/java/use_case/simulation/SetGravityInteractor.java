@@ -5,7 +5,9 @@ public final class SetGravityInteractor implements SetGravityInputBoundary {
     private final SimulationDataAccessInterface scenes;
     private final SetGravityOutputBoundary presenter;
 
-    public SetGravityInteractor(SimulationDataAccessInterface scenes, SetGravityOutputBoundary presenter) {
+    /** Creates the interactor. */
+    public SetGravityInteractor(SimulationDataAccessInterface scenes,
+            SetGravityOutputBoundary presenter) {
         this.scenes = scenes;
         this.presenter = presenter;
     }

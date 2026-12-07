@@ -1,5 +1,10 @@
 package interface_adapter.generate_terrain;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemorySceneDataAccess;
 import entity.SampleTerrains;
 import entity.Scene;
@@ -10,22 +15,16 @@ import interface_adapter.simulation.ScenePresenter;
 import interface_adapter.simulation.SceneView;
 import interface_adapter.simulation.SimulationState;
 import interface_adapter.simulation.SimulationViewModel;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import use_case.generate_terrain.GenerateTerrainInteractor;
 import use_case.generate_terrain.TerrainDescription;
 import use_case.generate_terrain.TerrainSource;
 import use_case.generate_terrain.TerrainUnavailableException;
 import use_case.scene.SceneViewData;
-
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Consumer;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GenerateTerrainFlowTest {
 
@@ -34,7 +33,8 @@ class GenerateTerrainFlowTest {
                 List.of(new TerrainFeature(Kind.HILL, 12, 30, 8, 20, null)));
     }
 
-    // A view that records what it was asked to do. It can hold background tasks instead of running them.
+    // A view that records what it was asked to do. It can hold background tasks instead of running
+    // them.
     private static final class TestView implements SceneView {
         private final boolean holdTasks;
         private final List<Runnable> heldTasks = new ArrayList<>();
@@ -140,7 +140,8 @@ class GenerateTerrainFlowTest {
 
         rig.presenter.generateRequested("hills");
 
-        assertEquals("Could not generate terrain: LLM unreachable", rig.view.lastState.getStatusText());
+        assertEquals("Could not generate terrain: LLM unreachable",
+                rig.view.lastState.getStatusText());
         assertTrue(rig.view.lastState.hasSameTerrain(before));
         assertSame(rig.startScene, rig.scenes.getCurrentScene());
     }
@@ -173,7 +174,7 @@ class GenerateTerrainFlowTest {
     }
 
     @Test
-    void loadingAFileIsIgnoredWhileGenerating() {
+    void loadingFileIsIgnoredWhileGenerating() {
         Rig rig = new Rig(prompt -> hillsDescription(), true);
 
         rig.presenter.generateRequested("hills");

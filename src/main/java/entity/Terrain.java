@@ -3,12 +3,13 @@ package entity;
 import java.util.List;
 import java.util.Objects;
 
-// An immutable heightmap terrain.
-// heights[row][col] is the ground height in metres at grid point (col, row).
-// x runs along columns and y along rows, both in metres: x = col * cellSize.
-// Points outside the grid are clamped to the nearest edge.
-// Obstacles (buildings, trees) stand on the ground. They are not part of the height grid.
-
+/**
+ * An immutable heightmap terrain. {@code heights[row][col]} is the ground height in metres at grid
+ * point (col, row). x runs along columns and y along rows, both in metres: x = col * cellSize.
+ * Points outside the grid are clamped to the nearest edge.
+ *
+ * <p>Obstacles (buildings, trees) stand on the ground. They are not part of the height grid.
+ */
 public final class Terrain {
 
     private final String name;
@@ -18,10 +19,16 @@ public final class Terrain {
     private final double[][] heights;
     private final List<Obstacle> obstacles;
 
+    /** Creates a terrain with no obstacles. */
     public Terrain(String name, double cellSize, double[][] heights) {
         this(name, cellSize, heights, List.of());
     }
 
+    /**
+     * Creates a terrain. The height grid is copied and needs at least two rows and columns.
+     *
+     * @throws IllegalArgumentException if the cell size or the heights are invalid.
+     */
     public Terrain(String name, double cellSize, double[][] heights, List<Obstacle> obstacles) {
         if (cellSize <= 0) {
             throw new IllegalArgumentException("cellSize must be positive");
@@ -36,7 +43,8 @@ public final class Terrain {
         this.heights = new double[rows][];
         for (int row = 0; row < rows; row++) {
             if (heights[row] == null || heights[row].length != cols) {
-                throw new IllegalArgumentException("every row of heights must have the same length");
+                throw new IllegalArgumentException(
+                        "every row of heights must have the same length");
             }
             this.heights[row] = heights[row].clone();
         }
@@ -88,6 +96,7 @@ public final class Terrain {
         return (rows - 1) * cellSize;
     }
 
+    /** Returns whether (x, y), in metres, is on the terrain. */
     public boolean isInside(double x, double y) {
         return x >= 0 && x <= width() && y >= 0 && y <= depth();
     }

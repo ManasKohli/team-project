@@ -7,10 +7,10 @@ import entity.SampleTerrains;
 import entity.Scene;
 import entity.Terrain;
 import entity.Vector3D;
-
-import view.ScenePanel;
-import view.ThemeMenu;
-
+import java.awt.BorderLayout;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
@@ -18,15 +18,15 @@ import javax.swing.JMenuBar;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import java.awt.BorderLayout;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.function.Supplier;
+import view.ScenePanel;
+import view.ThemeMenu;
 
+/** Starts the Terrain Physics Simulator window. */
 public final class Main {
     private Main() {
     }
 
+    /** Opens the main window on the Swing thread. */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             installLookAndFeel();
@@ -56,7 +56,10 @@ public final class Main {
         ThemeMenu.install(ThemeMenu.savedTheme());
     }
 
-    /** The menu bar with only "View"; {@link #showScene} puts each scene's "File" menu in front of it. */
+    /**
+     * The menu bar with only "View"; {@link #showScene} puts each scene's "File" menu in front of
+     * it.
+     */
     private static JMenuBar menuBar() {
         JMenu view = new JMenu("View");
         view.add(ThemeMenu.create());
@@ -80,7 +83,8 @@ public final class Main {
         JPanel center = new JPanel(new BorderLayout());
         JComboBox<String> picker = new JComboBox<>(scenes.keySet().toArray(new String[0]));
         picker.addActionListener(event -> showScene(
-                createPreview(scenes.get(picker.getSelectedItem()).get()), picker, center, menuBar));
+                createPreview(scenes.get(picker.getSelectedItem()).get()),
+                picker, center, menuBar));
 
         String first = scenes.keySet().iterator().next();
         showScene(createPreview(scenes.get(first).get()), picker, center, menuBar);
@@ -88,10 +92,11 @@ public final class Main {
     }
 
     /**
-     * Shows the scene in the center, moves the template picker into its left panel,
-     * and makes its File menu the first menu in the bar, so Save and Load act on the scene on screen.
+     * Shows the scene in the center, moves the template picker into its left panel, and makes its
+     * File menu the first menu in the bar, so Save and Load act on the scene on screen.
      */
-    private static void showScene(ScenePanel scene, JComboBox<String> picker, JPanel center, JMenuBar menuBar) {
+    private static void showScene(ScenePanel scene, JComboBox<String> picker, JPanel center,
+            JMenuBar menuBar) {
         scene.showTemplatePicker(picker);
         center.removeAll();
         center.add(scene, BorderLayout.CENTER);
@@ -144,7 +149,8 @@ public final class Main {
         Terrain terrain = SampleTerrains.town();
         Scene scene = new Scene(terrain);
         ObjectPreset preset = new ObjectPreset("Bowling ball", 1.4, 6, 0.28, 0.4, 0xb64732);
-        // On the east side of the west hill, so it rolls down toward the valley when a client plays.
+        // On the east side of the west hill, so it rolls down toward the valley when a client
+        // plays.
         double x = 36;
         double y = 28;
         scene.addBall(new Ball(new Vector3D(x, y, terrain.heightAt(x, y) + preset.getRadius()),

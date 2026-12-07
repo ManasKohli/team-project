@@ -3,8 +3,7 @@ package view;
 import interface_adapter.simulation.CameraPose;
 import interface_adapter.simulation.ScenePresenter;
 import interface_adapter.simulation.SimulationState;
-
-import javax.swing.JPanel;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -12,17 +11,21 @@ import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.BasicStroke;
-import java.awt.geom.Line2D;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import javax.swing.JPanel;
 
+/**
+ * Draws the terrain, buildings, trees and balls in 3D, and turns mouse drags and wheel turns into
+ * camera moves.
+ */
 public final class TerrainView3D extends JPanel {
     /** Gap in pixels between the rounded frame and the panels beside the view. */
     static final int FRAME_MARGIN = 6;
@@ -36,13 +39,16 @@ public final class TerrainView3D extends JPanel {
     /** Roughly one floor per this many metres of building height. */
     private static final double FLOOR_HEIGHT = 3.0;
     private static final Color[] BUILDING_COLOURS = {
-            new Color(158, 158, 163), new Color(122, 130, 142), new Color(172, 162, 146), new Color(108, 113, 124)};
+            new Color(158, 158, 163), new Color(122, 130, 142), new Color(172, 162, 146),
+            new Color(108, 113, 124)};
     private static final Color ROOF = new Color(96, 98, 104);
     private static final Color WINDOW_LIT = new Color(244, 222, 158);
     private static final Color WINDOW_DARK = new Color(58, 66, 82);
     private static final Color TRUNK = new Color(92, 70, 50);
     private static final Color CANOPY = new Color(46, 92, 52);
-    /** Drawn trunk radius in metres. Keep in step with the physics trunk (Obstacle.TRUNK_RADIUS). */
+    /**
+     * Drawn trunk radius in metres. Keep in step with the physics trunk (Obstacle.TRUNK_RADIUS).
+     */
     private static final double TRUNK_RADIUS = 0.3;
 
     private Camera camera;
@@ -54,20 +60,22 @@ public final class TerrainView3D extends JPanel {
     private double terrainDiameter;
     private Skybox skybox;
 
+    /** Creates the view, reversing the zoom direction of the mouse wheel on macOS. */
     public TerrainView3D(ScenePresenter presenter) {
         this(presenter, System.getProperty("os.name", "").startsWith("Mac"));
     }
 
-    TerrainView3D(ScenePresenter presenter, boolean macOS) {
+    TerrainView3D(ScenePresenter presenter, boolean onMac) {
         setBackground(BACKGROUND);
         setPreferredSize(new Dimension(840, 540));
         getAccessibleContext().setAccessibleName("3D terrain");
-        setToolTipText("Drag to orbit (left or middle button). Scroll down to zoom in, up to zoom out.");
+        setToolTipText(
+                "Drag to orbit (left or middle button). Scroll down to zoom in, up to zoom out.");
         addMouseWheelListener(event -> {
             // Swing marks horizontal trackpad scrolls as Shift-wheel events.
             if (!event.isShiftDown()) {
                 double rotation = event.getPreciseWheelRotation();
-                presenter.zoomCamera(macOS ? -rotation : rotation);
+                presenter.zoomCamera(onMac ? -rotation : rotation);
                 event.consume();
             }
         });
@@ -79,8 +87,9 @@ public final class TerrainView3D extends JPanel {
 
             @Override
             public void mousePressed(MouseEvent event) {
-                // Left-drag orbits; middle-drag and Alt/Option + left-drag (trackpads) still do too.
-                // Only presses on this view get here, so the buttons and sliders around it are unaffected.
+                // Left-drag orbits; middle-drag and Alt/Option + left-drag (trackpads) still do
+                // too. Only presses on this view get here, so the buttons and sliders around it are
+                // unaffected.
                 int modifiers = event.getModifiersEx();
                 if (modifiers == InputEvent.BUTTON1_DOWN_MASK
                         || modifiers == InputEvent.BUTTON2_DOWN_MASK
@@ -94,7 +103,8 @@ public final class TerrainView3D extends JPanel {
             @Override
             public void mouseDragged(MouseEvent event) {
                 if (orbitButton != MouseEvent.NOBUTTON
-                        && (event.getModifiersEx() & InputEvent.getMaskForButton(orbitButton)) != 0) {
+                        && (event.getModifiersEx()
+                                & InputEvent.getMaskForButton(orbitButton)) != 0) {
                     presenter.orbitCamera(event.getX() - previousX, event.getY() - previousY);
                     previousX = event.getX();
                     previousY = event.getY();
@@ -112,7 +122,9 @@ public final class TerrainView3D extends JPanel {
         addMouseMotionListener(orbit);
     }
 
-    /** Draws this sky behind the terrain. Without one the view keeps its plain background colour. */
+    /**
+     * Draws this sky behind the terrain. Without one the view keeps its plain background colour.
+     */
     void setSkybox(Skybox skybox) {
         this.skybox = skybox;
         repaint();
@@ -142,7 +154,8 @@ public final class TerrainView3D extends JPanel {
 
             Graphics2D drawing = (Graphics2D) graphics.create();
             try {
-                Screen screen = new Screen(orbitCenter, terrainDiameter, getWidth(), getHeight(), pose.zoom);
+                Screen screen = new Screen(orbitCenter, terrainDiameter, getWidth(),
+                        getHeight(), pose.zoom);
                 for (Shape shape : shapes) {
                     shape.paint(drawing, screen);
                 }
@@ -189,10 +202,12 @@ public final class TerrainView3D extends JPanel {
                 double sw = state.getHeight(row + 1, col);
                 double se = state.getHeight(row + 1, col + 1);
 
-                shapes.add(new Triangle(vertices[row][col], vertices[row][col + 1], vertices[row + 1][col],
+                shapes.add(new Triangle(
+                        vertices[row][col], vertices[row][col + 1], vertices[row + 1][col],
                         terrainColour((ne - nw) / cell, (sw - nw) / cell, (nw + ne + sw) / 3,
                                 minHeight, range)));
-                shapes.add(new Triangle(vertices[row + 1][col + 1], vertices[row + 1][col], vertices[row][col + 1],
+                shapes.add(new Triangle(
+                        vertices[row + 1][col + 1], vertices[row + 1][col], vertices[row][col + 1],
                         terrainColour((se - sw) / cell, (se - ne) / cell, (se + sw + ne) / 3,
                                 minHeight, range)));
             }
@@ -218,7 +233,8 @@ public final class TerrainView3D extends JPanel {
     private void addTree(SimulationState.Obstacle tree) {
         double radius = tree.width / 2;
         double canopyZ = tree.base + tree.height - radius;
-        shapes.add(new Trunk(camera.project(tree.x, tree.y, tree.base), camera.project(tree.x, tree.y, canopyZ)));
+        shapes.add(new Trunk(camera.project(tree.x, tree.y, tree.base),
+                camera.project(tree.x, tree.y, canopyZ)));
         shapes.add(new Sphere(camera.project(tree.x, tree.y, canopyZ), radius, CANOPY));
     }
 
@@ -271,7 +287,8 @@ public final class TerrainView3D extends JPanel {
                     double zb = lerp(z0, z1, (double) (floor + 1) / floors);
                     Color window = isLit(index, face, bay, floor) ? WINDOW_LIT : WINDOW_DARK;
                     shapes.add(new Panel(camera.project(ax, ay, za), camera.project(bx, by, za),
-                            camera.project(bx, by, zb), camera.project(ax, ay, zb), colour, window));
+                            camera.project(bx, by, zb), camera.project(ax, ay, zb),
+                            colour, window));
                 }
             }
         }
@@ -290,7 +307,8 @@ public final class TerrainView3D extends JPanel {
     /** Same sun as the terrain: brighter when a face points toward (-0.48, -0.36, 0.80). */
     private static Color shade(Color colour, double nx, double ny, double nz) {
         double brightness = 0.59 + 0.49 * Math.max(0, -0.48 * nx - 0.36 * ny + 0.80 * nz);
-        return new Color(clampChannel(colour.getRed() * brightness), clampChannel(colour.getGreen() * brightness),
+        return new Color(clampChannel(colour.getRed() * brightness),
+                clampChannel(colour.getGreen() * brightness),
                 clampChannel(colour.getBlue() * brightness));
     }
 
@@ -302,7 +320,8 @@ public final class TerrainView3D extends JPanel {
         return a + (b - a) * t;
     }
 
-    private static Color terrainColour(double dx, double dy, double height, double minHeight, double range) {
+    private static Color terrainColour(double dx, double dy, double height, double minHeight,
+            double range) {
         double illumination = (0.80 + 0.48 * dx + 0.36 * dy) / Math.sqrt(1 + dx * dx + dy * dy);
         double brightness = 0.59 + 0.49 * Math.max(0, illumination);
         double elevation = (height - minHeight) / range;
@@ -322,32 +341,33 @@ public final class TerrainView3D extends JPanel {
     }
 
     private static final class Triangle implements Shape {
-        private final Camera.Point a;
-        private final Camera.Point b;
-        private final Camera.Point c;
+        private final Camera.Point p1;
+        private final Camera.Point p2;
+        private final Camera.Point p3;
         private final Color colour;
 
-        private Triangle(Camera.Point a, Camera.Point b, Camera.Point c, Color colour) {
-            this.a = a;
-            this.b = b;
-            this.c = c;
+        private Triangle(Camera.Point p1, Camera.Point p2, Camera.Point p3, Color colour) {
+            this.p1 = p1;
+            this.p2 = p2;
+            this.p3 = p3;
             this.colour = colour;
         }
 
         @Override
         public double depth() {
-            return (a.depth + b.depth + c.depth) / 3;
+            return (p1.depth + p2.depth + p3.depth) / 3;
         }
 
         @Override
         public void paint(Graphics2D graphics, Screen screen) {
             // Filled triangles share edges. Antialiasing them separately can show seams.
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_OFF);
             Path2D path = screen.triangle;
             path.reset();
-            path.moveTo(screen.x(a.x), screen.y(a.y));
-            path.lineTo(screen.x(b.x), screen.y(b.y));
-            path.lineTo(screen.x(c.x), screen.y(c.y));
+            path.moveTo(screen.toX(p1.x), screen.toY(p1.y));
+            path.lineTo(screen.toX(p2.x), screen.toY(p2.y));
+            path.lineTo(screen.toX(p3.x), screen.toY(p3.y));
             path.closePath();
             graphics.setColor(colour);
             graphics.fill(path);
@@ -356,30 +376,32 @@ public final class TerrainView3D extends JPanel {
 
     /** A flat four-sided panel, with an optional window inset into its middle. */
     private static final class Panel implements Shape {
-        private final Camera.Point a;
-        private final Camera.Point b;
-        private final Camera.Point c;
-        private final Camera.Point d;
+        private final Camera.Point p1;
+        private final Camera.Point p2;
+        private final Camera.Point p3;
+        private final Camera.Point p4;
         private final Color colour;
         private final Color window;
 
-        private Panel(Camera.Point a, Camera.Point b, Camera.Point c, Camera.Point d, Color colour, Color window) {
-            this.a = a;
-            this.b = b;
-            this.c = c;
-            this.d = d;
+        private Panel(Camera.Point p1, Camera.Point p2, Camera.Point p3, Camera.Point p4,
+                Color colour, Color window) {
+            this.p1 = p1;
+            this.p2 = p2;
+            this.p3 = p3;
+            this.p4 = p4;
             this.colour = colour;
             this.window = window;
         }
 
         @Override
         public double depth() {
-            return (a.depth + b.depth + c.depth + d.depth) / 4;
+            return (p1.depth + p2.depth + p3.depth + p4.depth) / 4;
         }
 
         @Override
         public void paint(Graphics2D graphics, Screen screen) {
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_OFF);
             graphics.setColor(colour);
             graphics.fill(quad(screen, 0, 1, 0, 1));
             if (window != null) {
@@ -388,7 +410,7 @@ public final class TerrainView3D extends JPanel {
             }
         }
 
-        // The part of the panel between fractions u0..u1 along a->b and v0..v1 along a->d.
+        // The part of the panel between fractions u0..u1 along p1->p2 and v0..v1 along p1->p4.
         private Path2D quad(Screen screen, double u0, double u1, double v0, double v1) {
             Path2D path = screen.triangle;
             path.reset();
@@ -401,12 +423,12 @@ public final class TerrainView3D extends JPanel {
         }
 
         private void moveOrLine(Path2D path, Screen screen, double u, double v, boolean first) {
-            double x = (1 - v) * ((1 - u) * a.x + u * b.x) + v * ((1 - u) * d.x + u * c.x);
-            double y = (1 - v) * ((1 - u) * a.y + u * b.y) + v * ((1 - u) * d.y + u * c.y);
+            double x = (1 - v) * ((1 - u) * p1.x + u * p2.x) + v * ((1 - u) * p4.x + u * p3.x);
+            double y = (1 - v) * ((1 - u) * p1.y + u * p2.y) + v * ((1 - u) * p4.y + u * p3.y);
             if (first) {
-                path.moveTo(screen.x(x), screen.y(y));
+                path.moveTo(screen.toX(x), screen.toY(y));
             } else {
-                path.lineTo(screen.x(x), screen.y(y));
+                path.lineTo(screen.toX(x), screen.toY(y));
             }
         }
     }
@@ -428,10 +450,13 @@ public final class TerrainView3D extends JPanel {
 
         @Override
         public void paint(Graphics2D graphics, Screen screen) {
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
             graphics.setColor(TRUNK);
-            graphics.setStroke(new BasicStroke((float) Math.max(1.5, 2 * TRUNK_RADIUS * screen.scale)));
-            graphics.draw(new Line2D.Double(screen.x(bottom.x), screen.y(bottom.y), screen.x(top.x), screen.y(top.y)));
+            graphics.setStroke(new BasicStroke((float) Math.max(1.5,
+                    2 * TRUNK_RADIUS * screen.scale)));
+            graphics.draw(new Line2D.Double(screen.toX(bottom.x), screen.toY(bottom.y),
+                    screen.toX(top.x), screen.toY(top.y)));
         }
     }
 
@@ -454,13 +479,17 @@ public final class TerrainView3D extends JPanel {
         @Override
         public void paint(Graphics2D graphics, Screen screen) {
             double drawRadius = Math.max(2, radius * screen.scale);
-            double x = screen.x(center.x);
-            double y = screen.y(center.y);
-            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            double x = screen.toX(center.x);
+            double y = screen.toY(center.y);
+            graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
             graphics.setPaint(new RadialGradientPaint(
-                    (float) (x - drawRadius * 0.3), (float) (y - drawRadius * 0.35), (float) (drawRadius * 1.4),
-                    new float[] {0, 0.46f, 1}, new Color[] {colour.brighter(), colour, colour.darker().darker()}));
-            graphics.fill(new Ellipse2D.Double(x - drawRadius, y - drawRadius, drawRadius * 2, drawRadius * 2));
+                    (float) (x - drawRadius * 0.3), (float) (y - drawRadius * 0.35),
+                    (float) (drawRadius * 1.4),
+                    new float[] {0, 0.46f, 1},
+                    new Color[] {colour.brighter(), colour, colour.darker().darker()}));
+            graphics.fill(new Ellipse2D.Double(x - drawRadius, y - drawRadius, drawRadius * 2,
+                    drawRadius * 2));
         }
     }
 
@@ -476,11 +505,11 @@ public final class TerrainView3D extends JPanel {
             offsetY = height / 2.0 - center.y * scale;
         }
 
-        private double x(double projectedX) {
+        private double toX(double projectedX) {
             return offsetX + scale * projectedX;
         }
 
-        private double y(double projectedY) {
+        private double toY(double projectedY) {
             return offsetY + scale * projectedY;
         }
     }

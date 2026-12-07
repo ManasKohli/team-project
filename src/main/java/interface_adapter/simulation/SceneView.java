@@ -5,17 +5,22 @@ import java.util.function.Consumer;
 
 /** Operations the presenter can ask the screen to perform. A cancelled chooser returns null. */
 public interface SceneView {
+    /** Asks the user where to save the scene. */
     Path chooseSaveFile();
 
+    /** Asks the user which scene file to load. */
     Path chooseLoadFile();
 
+    /** Asks the user whether to replace the existing file with this name. */
     boolean confirmOverwrite(String fileName);
 
+    /** Shows this state from this camera pose. */
     void display(SimulationState state, CameraPose camera);
 
     /** Starts calling the presenter's clockTicked about 60 times a second. */
     void startClock();
 
+    /** Stops calling the presenter's clockTicked. */
     void stopClock();
 
     /**

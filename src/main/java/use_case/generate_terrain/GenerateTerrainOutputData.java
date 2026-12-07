@@ -6,6 +6,7 @@ import use_case.scene.SceneViewData;
 public final class GenerateTerrainOutputData {
     private final SceneViewData scene;
 
+    /** Creates the output for the new scene. */
     public GenerateTerrainOutputData(SceneViewData scene) {
         this.scene = scene;
     }

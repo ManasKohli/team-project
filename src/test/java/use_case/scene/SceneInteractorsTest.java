@@ -1,5 +1,9 @@
 package use_case.scene;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
 import entity.Ball;
 import entity.ObjectPreset;
 import entity.Scene;
@@ -17,10 +21,6 @@ import use_case.save_scene.SaveSceneInteractor;
 import use_case.save_scene.SaveSceneOutputBoundary;
 import use_case.save_scene.SaveSceneOutputData;
 import use_case.scene.SceneViewData.HeightGrid;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 class SceneInteractorsTest {
     private static final String FILE = "scenes/scene.json";
@@ -84,7 +84,8 @@ class SceneInteractorsTest {
 
     @Test
     void invalidBallPresetsCannotBeSavedOrReplaceTheCurrentScene() {
-        Ball ball = new Ball(Vector3D.ZERO, Vector3D.ZERO, new ObjectPreset("Marble", 1, 1, 2, 0, 0xff));
+        Ball ball = new Ball(Vector3D.ZERO, Vector3D.ZERO,
+                new ObjectPreset("Marble", 1, 1, 2, 0, 0xff));
         Scene original = data.current;
         original.addBall(ball);
         new SaveSceneInteractor(data, presenter).execute(new SaveSceneInputData(FILE, NAME, false));
@@ -121,7 +122,8 @@ class SceneInteractorsTest {
         assertEquals("Missing height grid", presenter.error);
     }
 
-    private static final class FakeSceneDataAccess implements SaveSceneDataAccessInterface, LoadSceneDataAccessInterface {
+    private static final class FakeSceneDataAccess
+            implements SaveSceneDataAccessInterface, LoadSceneDataAccessInterface {
         private Scene current = new Scene(new Terrain("Current terrain", 1, new double[2][2]));
         private final Scene loaded = new Scene(new Terrain("Test terrain", 1, new double[2][2]));
         private HeightGrid grid = new HeightGrid("Test terrain", 1, new double[2][2]);
@@ -174,7 +176,8 @@ class SceneInteractorsTest {
         }
     }
 
-    private static final class RecordingPresenter implements SaveSceneOutputBoundary, LoadSceneOutputBoundary {
+    private static final class RecordingPresenter
+            implements SaveSceneOutputBoundary, LoadSceneOutputBoundary {
         private SaveSceneOutputData saved;
         private SaveSceneOutputData overwrite;
         private LoadSceneOutputData loaded;
@@ -186,13 +189,13 @@ class SceneInteractorsTest {
         }
 
         @Override
-        public void prepareOverwriteView(SaveSceneOutputData output) {
-            overwrite = output;
+        public void prepareSuccessView(LoadSceneOutputData output) {
+            loaded = output;
         }
 
         @Override
-        public void prepareSuccessView(LoadSceneOutputData output) {
-            loaded = output;
+        public void prepareOverwriteView(SaveSceneOutputData output) {
+            overwrite = output;
         }
 
         @Override

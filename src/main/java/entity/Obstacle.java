@@ -2,14 +2,21 @@ package entity;
 
 import java.util.Objects;
 
-// A solid object standing on the terrain. Positions and sizes are in metres.
-// - BUILDING: an axis-aligned box from base to base + height, with a width x depth footprint.
-// - TREE: a sphere canopy of diameter width whose top touches base + height,
-//   on a thin trunk that runs from base up to the canopy centre.
-// Immutable: an obstacle never changes after it is built.
-
+/**
+ * A solid object standing on the terrain. Positions and sizes are in metres.
+ *
+ * <ul>
+ *   <li>BUILDING: an axis-aligned box from base to base + height, with a width x depth footprint.
+ *   <li>TREE: a sphere canopy of diameter width whose top touches base + height, on a thin trunk
+ *       that runs from base up to the canopy centre.
+ * </ul>
+ *
+ * <p>Immutable: an obstacle never changes after it is built.
+ */
+@SuppressWarnings("checkstyle:GoogleNonConstantFieldName") // coordinate names like x and y
 public final class Obstacle {
 
+    /** What an obstacle is. */
     public enum Kind { BUILDING, TREE }
 
     /** Radius of a tree trunk, in metres. */
@@ -23,7 +30,13 @@ public final class Obstacle {
     private final double base;
     private final double height;
 
-    public Obstacle(Kind kind, double x, double y, double width, double depth, double base, double height) {
+    /**
+     * Creates an obstacle. Position and base must be finite.
+     *
+     * @throws IllegalArgumentException if a value is out of range.
+     */
+    public Obstacle(Kind kind, double x, double y, double width, double depth, double base,
+            double height) {
         this.kind = Objects.requireNonNull(kind, "kind");
         if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(base)) {
             throw new IllegalArgumentException("position and base must be finite");
@@ -32,7 +45,8 @@ public final class Obstacle {
             throw new IllegalArgumentException("width, depth and height must be positive");
         }
         if (kind == Kind.TREE && width / 2 >= height) {
-            throw new IllegalArgumentException("a tree's canopy must be narrower than twice its height");
+            throw new IllegalArgumentException(
+                    "a tree's canopy must be narrower than twice its height");
         }
         this.x = x;
         this.y = y;

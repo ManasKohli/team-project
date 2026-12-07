@@ -3,7 +3,7 @@ package data_access;
 import java.util.List;
 
 /** OpenRouter wraps the assistant's reply in the first choice. */
-record AIResponse(List<Choice> choices) {
+record AiResponse(List<Choice> choices) {
     record Choice(Message message) {}
 
     String firstContent() {

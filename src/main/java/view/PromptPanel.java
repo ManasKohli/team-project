@@ -1,7 +1,7 @@
 package view;
 
 import interface_adapter.simulation.ScenePresenter;
-
+import java.awt.BorderLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -9,9 +9,10 @@ import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
-import java.awt.BorderLayout;
 
-/** A box to describe a landscape, a Generate button, and a busy bar while the terrain is being made. */
+/**
+ * A box to describe a landscape, a Generate button, and a busy bar while the terrain is being made.
+ */
 final class PromptPanel extends JPanel {
     private final JTextArea prompt = new JTextArea(5, 18);
     private final JButton generate = new JButton("Generate terrain");

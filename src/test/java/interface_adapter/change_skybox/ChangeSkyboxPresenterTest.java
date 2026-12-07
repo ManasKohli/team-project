@@ -1,14 +1,13 @@
 package interface_adapter.change_skybox;
 
-import org.junit.jupiter.api.Test;
-import use_case.change_skybox.ChangeSkyboxOutputData;
-import use_case.change_skybox.SkyboxOption;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import org.junit.jupiter.api.Test;
+import use_case.change_skybox.ChangeSkyboxOutputData;
+import use_case.change_skybox.SkyboxOption;
 
 class ChangeSkyboxPresenterTest {
 
@@ -25,9 +24,11 @@ class ChangeSkyboxPresenterTest {
         SkyboxViewModel viewModel = new SkyboxViewModel();
         List<SkyboxState> seen = new ArrayList<>();
         viewModel.addListener(seen::add);
-        List<SkyboxOption> options = List.of(new SkyboxOption("a", "Sky A"), new SkyboxOption("b", "Sky B"));
+        List<SkyboxOption> options =
+                List.of(new SkyboxOption("a", "Sky A"), new SkyboxOption("b", "Sky B"));
 
-        new ChangeSkyboxPresenter(viewModel).prepareSuccessView(new ChangeSkyboxOutputData(options.get(1), options));
+        new ChangeSkyboxPresenter(viewModel)
+                .prepareSuccessView(new ChangeSkyboxOutputData(options.get(1), options));
 
         SkyboxState state = viewModel.getState();
         assertEquals(List.of("a", "b"), state.getIds());
