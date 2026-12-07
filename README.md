@@ -48,3 +48,5 @@ The interactor reports success, failure, or a file requiring replacement to the 
 Person A owns LLM terrain generation, response validation, and the prompt/loading UI. Person D’s renderer and scene files accept a rectangular grid of heights in metres and its cell spacing through the existing terrain mapper.
 
 For terminal builds, set `JAVA_HOME` to JDK 26. On macOS, run `export JAVA_HOME=$(/usr/libexec/java_home -v 26)`. Run `mvn compile exec:java` to launch the app, `mvn test` for the suite or `mvn -Dtest=PlaneTerrainTest test` for the flat-terrain cases.
+
+If the app runs into missing package errors, reload maven and run the application again.
