@@ -1,13 +1,12 @@
 package view;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class SkyTextureTest {
     private static final int FRONT = 0x100000;
@@ -19,7 +18,8 @@ class SkyTextureTest {
     private static final int DOWN_NEAR_FRONT = 0x600000;
     private static final int DOWN_FAR = 0x610000;
 
-    private final SkyTexture cube = SkyTexture.cubemap(solid(FRONT), solid(RIGHT), solid(BACK), solid(LEFT),
+    private final SkyTexture cube = SkyTexture.cubemap(
+            solid(FRONT), solid(RIGHT), solid(BACK), solid(LEFT),
             halves(UP_FAR, UP_NEAR_FRONT), halves(DOWN_NEAR_FRONT, DOWN_FAR));
 
     @Test
@@ -42,12 +42,13 @@ class SkyTextureTest {
 
     @Test
     void panoramaMiddleFacesForwardAndMirrorsBehind() {
-        assertEquals(0.5, PanoramaSky.u(0), 1e-12);
-        assertEquals(1.0, PanoramaSky.u(Math.PI / 2), 1e-12);
-        assertEquals(0.0, PanoramaSky.u(-Math.PI / 2), 1e-12);
-        assertEquals(0.5, PanoramaSky.u(Math.PI), 1e-12);
-        assertEquals(0.5, PanoramaSky.u(-Math.PI), 1e-12);
-        assertEquals(PanoramaSky.u(Math.PI / 2 - 0.3), PanoramaSky.u(Math.PI / 2 + 0.3), 1e-12);
+        assertEquals(0.5, PanoramaSky.textureU(0), 1e-12);
+        assertEquals(1.0, PanoramaSky.textureU(Math.PI / 2), 1e-12);
+        assertEquals(0.0, PanoramaSky.textureU(-Math.PI / 2), 1e-12);
+        assertEquals(0.5, PanoramaSky.textureU(Math.PI), 1e-12);
+        assertEquals(0.5, PanoramaSky.textureU(-Math.PI), 1e-12);
+        assertEquals(PanoramaSky.textureU(Math.PI / 2 - 0.3),
+                PanoramaSky.textureU(Math.PI / 2 + 0.3), 1e-12);
     }
 
     @Test

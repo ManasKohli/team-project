@@ -1,5 +1,9 @@
 package entity;
 
+/**
+ * A kind of ball the user can drop: its name, size in metres, mass in kilograms, how bouncy and
+ * grippy it is, and its RGB colour.
+ */
 public class ObjectPreset {
 
     private String name;
@@ -9,6 +13,7 @@ public class ObjectPreset {
     private double friction;
     private int colour;
 
+    /** Creates a preset. Bounciness runs from 0 (dead) to 1 (perfectly elastic). */
     public ObjectPreset(String name, double radius, double mass,
                         double bounciness, double friction, int colour) {
         this.name = name;

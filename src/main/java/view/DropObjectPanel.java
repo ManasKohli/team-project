@@ -5,7 +5,15 @@ import interface_adapter.drop_object.DropObjectViewModel;
 import interface_adapter.remove_object.RemoveObjectController;
 import interface_adapter.remove_object.RemoveObjectViewModel;
 import interface_adapter.simulation.SimulationState;
-
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.GridLayout;
+import java.awt.Rectangle;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -17,19 +25,11 @@ import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.GridLayout;
-import java.awt.Rectangle;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.image.BufferedImage;
 
 /** Selects a sphere and sends top-down map clicks to the drop use case. */
 public final class DropObjectPanel extends JPanel {
-    private static final String MAP_HINT = "Left-click the map to drop a ball, right-click a ball to remove it.";
+    private static final String MAP_HINT =
+            "Left-click the map to drop a ball, right-click a ball to remove it.";
     private static final Color BUILDING = new Color(132, 134, 140);
     private static final Color BUILDING_EDGE = new Color(70, 72, 78);
     private static final Color TREE = new Color(46, 92, 52);
@@ -44,6 +44,10 @@ public final class DropObjectPanel extends JPanel {
     private final MiniMap map = new MiniMap();
     private SimulationState state;
 
+    /**
+     * Creates the panel with the preset list, the speed and height controls, and the mini-map to
+     * click.
+     */
     public DropObjectPanel(DropObjectController controller, DropObjectViewModel viewModel,
                            RemoveObjectController remover, RemoveObjectViewModel removeViewModel) {
         super(new BorderLayout(0, 8));
@@ -70,7 +74,8 @@ public final class DropObjectPanel extends JPanel {
             remover.removeAll();
             showHint(removeViewModel.getStatusMessage());
         });
-        // The hint wraps inside a fixed box, so a longer or shorter message never resizes the panel.
+        // The hint wraps inside a fixed box, so a longer or shorter message never resizes the
+        // panel.
         hint.setPreferredSize(new Dimension(PANEL_WIDTH, HINT_HEIGHT));
         showHint(MAP_HINT);
         JPanel bottom = new JPanel(new BorderLayout(0, 4));
@@ -88,13 +93,16 @@ public final class DropObjectPanel extends JPanel {
                     double x = (event.getX() - area.x) / (double) (area.width - 1) * worldWidth();
                     double y = (event.getY() - area.y) / (double) (area.height - 1) * worldDepth();
                     controller.execute(selection, x, y, speed.getValue(), height.getValue());
-                    showHint(viewModel.wasLastDropSuccessful() ? MAP_HINT : viewModel.getStatusMessage());
-                } else if (SwingUtilities.isRightMouseButton(event) && area.contains(event.getPoint())) {
+                    showHint(viewModel.wasLastDropSuccessful() ? MAP_HINT
+                            : viewModel.getStatusMessage());
+                } else if (SwingUtilities.isRightMouseButton(event)
+                        && area.contains(event.getPoint())) {
                     double x = (event.getX() - area.x) / (double) (area.width - 1) * worldWidth();
                     double y = (event.getY() - area.y) / (double) (area.height - 1) * worldDepth();
                     double tolerance = REMOVE_PICK_PIXELS / (area.width - 1) * worldWidth();
                     remover.removeAt(x, y, tolerance);
-                    showHint(removeViewModel.getLastRemovedCount() > 0 ? MAP_HINT : removeViewModel.getStatusMessage());
+                    showHint(removeViewModel.getLastRemovedCount() > 0 ? MAP_HINT
+                            : removeViewModel.getStatusMessage());
                 }
             }
         });
@@ -106,8 +114,8 @@ public final class DropObjectPanel extends JPanel {
     }
 
     /**
-     * Read-only text that looks like a label but wraps at word boundaries to whatever width it is given,
-     * so it never runs past the panel edge whatever the font, theme or display scaling.
+     * Read-only text that looks like a label but wraps at word boundaries to whatever width it is
+     * given, so it never runs past the panel edge whatever the font, theme or display scaling.
      */
     private static final class WrappingHint extends JTextArea {
         private WrappingHint() {
@@ -138,6 +146,10 @@ public final class DropObjectPanel extends JPanel {
         panel.add(slider);
     }
 
+    /**
+     * Shows this state on the mini-map. The map is only redrawn from scratch when the terrain
+     * changes.
+     */
     public void setSimulationState(SimulationState next) {
         if (next == state) {
             return;
@@ -177,7 +189,8 @@ public final class DropObjectPanel extends JPanel {
         BufferedImage image = new BufferedImage(cols, rows, BufferedImage.TYPE_INT_RGB);
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
-                double elevation = high == low ? 0 : (state.getHeight(row, col) - low) / (high - low);
+                double elevation = high == low ? 0
+                        : (state.getHeight(row, col) - low) / (high - low);
                 Color colour = new Color((int) (86 + 97 * elevation), (int) (132 + 39 * elevation),
                         (int) (89 + 43 * elevation));
                 image.setRGB(col, row, colour.getRGB());
@@ -206,7 +219,8 @@ public final class DropObjectPanel extends JPanel {
             double scale = Math.min(w / worldWidth(), h / worldDepth());
             int width = 1 + Math.max(1, (int) Math.round(worldWidth() * scale));
             int height = 1 + Math.max(1, (int) Math.round(worldDepth() * scale));
-            return new Rectangle((getWidth() - width) / 2, (getHeight() - height) / 2, width, height);
+            return new Rectangle((getWidth() - width) / 2, (getHeight() - height) / 2,
+                    width, height);
         }
 
         @Override

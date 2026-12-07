@@ -5,14 +5,16 @@ import java.util.List;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
 
+/** Picks the sky to show and tells the presenter which one it is, along with every sky on offer. */
 public final class ChangeSkyboxInteractor implements ChangeSkyboxInputBoundary {
 
     private final ChangeSkyboxDataAccessInterface dataAccess;
     private final ChangeSkyboxOutputBoundary outputBoundary;
     private final RandomGenerator random;
 
+    /** Creates the interactor. The random generator decides random picks, so tests can fix it. */
     public ChangeSkyboxInteractor(ChangeSkyboxDataAccessInterface dataAccess,
-                                  ChangeSkyboxOutputBoundary outputBoundary, RandomGenerator random) {
+            ChangeSkyboxOutputBoundary outputBoundary, RandomGenerator random) {
         this.dataAccess = Objects.requireNonNull(dataAccess, "dataAccess");
         this.outputBoundary = Objects.requireNonNull(outputBoundary, "outputBoundary");
         this.random = Objects.requireNonNull(random, "random");
@@ -54,7 +56,10 @@ public final class ChangeSkyboxInteractor implements ChangeSkyboxInputBoundary {
         return null;
     }
 
-    /** Any sky but the current one, so asking for a random sky always changes it when there is a choice. */
+    /**
+     * Any sky but the current one, so asking for a random sky always changes it when there is a
+     * choice.
+     */
     private SkyboxOption pickRandom(List<SkyboxOption> options, String currentId) {
         List<SkyboxOption> candidates = new ArrayList<>(options);
         if (candidates.size() > 1) {

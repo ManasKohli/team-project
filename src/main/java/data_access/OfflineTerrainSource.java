@@ -2,16 +2,16 @@ package data_access;
 
 import entity.TerrainFeature;
 import entity.TerrainFeature.Kind;
-import use_case.generate_terrain.TerrainDescription;
-import use_case.generate_terrain.TerrainSource;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import use_case.generate_terrain.TerrainDescription;
+import use_case.generate_terrain.TerrainSource;
 
 /**
- * A terrain source that needs no network: it picks a ready-made description from keywords in the prompt.
- * It stands in for the LLM until LlmTerrainSource exists, and keeps the demo working if the LLM is down.
+ * A terrain source that needs no network: it picks a ready-made description from keywords in the
+ * prompt. It stands in for the LLM until LlmTerrainSource exists, and keeps the demo working if the
+ * LLM is down.
  */
 public final class OfflineTerrainSource implements TerrainSource {
 
@@ -44,7 +44,8 @@ public final class OfflineTerrainSource implements TerrainSource {
         int index = 0;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                features.add(new TerrainFeature(Kind.BLOCK, 8 + col * 16, 8 + row * 16, 6, heights[index], null));
+                features.add(new TerrainFeature(Kind.BLOCK, 8 + col * 16, 8 + row * 16, 6,
+                        heights[index], null));
                 index++;
             }
         }

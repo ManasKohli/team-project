@@ -1,5 +1,8 @@
 package use_case.drop_object;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.InMemorySceneDataAccess;
 import entity.Ball;
 import entity.Balls;
@@ -7,19 +10,15 @@ import entity.ObjectPreset;
 import entity.Obstacle;
 import entity.Scene;
 import entity.Terrain;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class DropObjectInteractorTest {
     private static final ObjectPreset PRESET =
             new ObjectPreset("Bowling ball", 1.4, 6, 0.28, 0.4, 0xb64732);
 
     @Test
-    void droppingOntoARoofLandsTheBallOnTopOfTheBuildingNotInsideIt() {
+    void droppingOntoRoofLandsTheBallOnTopOfTheBuildingNotInsideIt() {
         // A 4 x 4 building standing on flat ground, roof at height 6.
         Terrain terrain = new Terrain("Street", 2, new double[6][6],
                 List.of(new Obstacle(Obstacle.Kind.BUILDING, 4, 4, 4, 4, 0, 6)));

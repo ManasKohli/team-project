@@ -4,10 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import com.google.gson.Strictness;
-import use_case.generate_terrain.TerrainDescription;
-import use_case.generate_terrain.TerrainSource;
-import use_case.generate_terrain.TerrainUnavailableException;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,7 +12,14 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.List;
+import use_case.generate_terrain.TerrainDescription;
+import use_case.generate_terrain.TerrainSource;
+import use_case.generate_terrain.TerrainUnavailableException;
 
+/**
+ * Asks a language model, through the OpenRouter chat API, to describe a terrain for the user's
+ * prompt.
+ */
 public final class LlmTerrainSource implements TerrainSource {
     static final String ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
     static final String DEFAULT_MODEL = "openrouter/free";
@@ -25,7 +28,8 @@ public final class LlmTerrainSource implements TerrainSource {
     private static final Duration REPLY_TIMEOUT = Duration.ofSeconds(60);
     private static final Gson GSON = new GsonBuilder().setStrictness(Strictness.STRICT).create();
 
-    static final String SYSTEM_PROMPT = """
+    static final String SYSTEM_PROMPT =
+            """
             You design terrain for a 3D ball-rolling simulator. Reply with only one JSON object, no other text:
             {"name": "<short name>", "ground": <metres, 0 to 50>, "features": [<feature>, ...]}
             Each feature is {"kind": ..., "x": ..., "y": ..., "size": ..., "height": ...} with:
@@ -68,6 +72,7 @@ public final class LlmTerrainSource implements TerrainSource {
     private final String model;
     private final Transport transport;
 
+    /** Creates a source that uses this API key and the default model. */
     public LlmTerrainSource(String apiKey) {
         this(apiKey, DEFAULT_MODEL, new HttpTransport());
     }
@@ -78,16 +83,22 @@ public final class LlmTerrainSource implements TerrainSource {
         this.transport = transport;
     }
 
+    /**
+     * Creates a source from the LLM_API_KEY and LLM_MODEL environment variables, using the default
+     * model when LLM_MODEL is not set.
+     */
     public static LlmTerrainSource fromEnvironment() {
         String model = System.getenv("LLM_MODEL");
         return new LlmTerrainSource(System.getenv("LLM_API_KEY"),
-                model == null || model.isBlank() ? DEFAULT_MODEL : model.trim(), new HttpTransport());
+                model == null || model.isBlank() ? DEFAULT_MODEL : model.trim(),
+                new HttpTransport());
     }
 
     @Override
     public TerrainDescription describe(String prompt) throws TerrainUnavailableException {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new TerrainUnavailableException("set the LLM_API_KEY environment variable to your OpenRouter key");
+            throw new TerrainUnavailableException(
+                    "set the LLM_API_KEY environment variable to your OpenRouter key");
         }
         String body = requestBody(prompt);
         TerrainUnavailableException lastProblem = null;
@@ -99,12 +110,13 @@ public final class LlmTerrainSource implements TerrainSource {
                 lastProblem = problem;
             }
         }
-        throw new TerrainUnavailableException("the LLM did not return usable terrain (" + lastProblem.getMessage() + ")",
+        throw new TerrainUnavailableException(
+                "the LLM did not return usable terrain (" + lastProblem.getMessage() + ")",
                 lastProblem);
     }
 
     private String requestBody(String prompt) {
-        AIRequest request = new AIRequest(List.of(
+        AiRequest request = new AiRequest(List.of(
                 new Message("system", SYSTEM_PROMPT), new Message("user", prompt)), model);
         return GSON.toJson(request);
     }
@@ -122,20 +134,23 @@ public final class LlmTerrainSource implements TerrainSource {
             throw new TerrainUnavailableException("terrain generation was cancelled", e);
         }
         if (response.status() == 401 || response.status() == 403) {
-            throw new TerrainUnavailableException("the LLM service rejected the API key (check LLM_API_KEY)");
+            throw new TerrainUnavailableException(
+                    "the LLM service rejected the API key (check LLM_API_KEY)");
         }
         if (response.status() == 429) {
-            throw new TerrainUnavailableException("the free LLM is busy or rate limited, try again in a moment");
+            throw new TerrainUnavailableException(
+                    "the free LLM is busy or rate limited, try again in a moment");
         }
         if (response.status() != 200) {
-            throw new TerrainUnavailableException("the LLM service answered with HTTP " + response.status());
+            throw new TerrainUnavailableException(
+                    "the LLM service answered with HTTP " + response.status());
         }
         return response;
     }
 
     private static String replyText(Response response) {
         try {
-            AIResponse reply = GSON.fromJson(response.body(), AIResponse.class);
+            AiResponse reply = GSON.fromJson(response.body(), AiResponse.class);
             return reply == null ? "" : reply.firstContent();
         } catch (JsonParseException e) {
             return "";
@@ -149,25 +164,30 @@ public final class LlmTerrainSource implements TerrainSource {
             throw new TerrainUnavailableException("the reply had no JSON object");
         }
         try {
-            TerrainReply terrain = GSON.fromJson(reply.substring(start, end + 1), TerrainReply.class);
+            TerrainReply terrain =
+                    GSON.fromJson(reply.substring(start, end + 1), TerrainReply.class);
             return terrain.toDescription();
         } catch (JsonParseException | IllegalArgumentException e) {
-            throw new TerrainUnavailableException("the terrain JSON was malformed: " + e.getMessage(), e);
+            throw new TerrainUnavailableException("the terrain JSON was malformed: "
+                    + e.getMessage(), e);
         }
     }
 
     private static final class HttpTransport implements Transport {
-        private final HttpClient client = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
+        private final HttpClient client =
+                HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
 
         @Override
-        public Response send(String apiKey, String jsonBody) throws IOException, InterruptedException {
+        public Response send(String apiKey, String jsonBody)
+                throws IOException, InterruptedException {
             HttpRequest request = HttpRequest.newBuilder(URI.create(ENDPOINT))
                     .timeout(REPLY_TIMEOUT)
                     .header("Authorization", "Bearer " + apiKey)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
                     .build();
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response =
+                    client.send(request, HttpResponse.BodyHandlers.ofString());
             return new Response(response.statusCode(), response.body());
         }
     }

@@ -1,9 +1,9 @@
 package entity;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 
 class SampleTerrainsTest {
 
@@ -28,8 +28,10 @@ class SampleTerrainsTest {
     void townHasHillsBuildingsAndTrees() {
         Terrain town = SampleTerrains.town();
         assertEquals("Town", town.getName());
-        long buildings = town.getObstacles().stream().filter(o -> o.getKind() == Obstacle.Kind.BUILDING).count();
-        long trees = town.getObstacles().stream().filter(o -> o.getKind() == Obstacle.Kind.TREE).count();
+        long buildings = town.getObstacles().stream()
+                .filter(o -> o.getKind() == Obstacle.Kind.BUILDING).count();
+        long trees =
+                town.getObstacles().stream().filter(o -> o.getKind() == Obstacle.Kind.TREE).count();
         assertEquals(9, buildings);
         assertTrue(trees >= 4);
         double highest = 0;
@@ -45,8 +47,10 @@ class SampleTerrainsTest {
     void townObstaclesAreInsideTheTerrain() {
         Terrain town = SampleTerrains.town();
         for (Obstacle o : town.getObstacles()) {
-            assertTrue(o.getX() - o.getWidth() / 2 >= 0 && o.getX() + o.getWidth() / 2 <= town.width(), o.toString());
-            assertTrue(o.getY() - o.getDepth() / 2 >= 0 && o.getY() + o.getDepth() / 2 <= town.depth(), o.toString());
+            assertTrue(o.getX() - o.getWidth() / 2 >= 0
+                    && o.getX() + o.getWidth() / 2 <= town.width(), o.toString());
+            assertTrue(o.getY() - o.getDepth() / 2 >= 0
+                    && o.getY() + o.getDepth() / 2 <= town.depth(), o.toString());
         }
     }
 }

@@ -1,11 +1,11 @@
 package entity;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
-class Vector3DTest {
+import org.junit.jupiter.api.Test;
+
+class Vector3dTest {
 
     private static final double DELTA = 1e-9;
 

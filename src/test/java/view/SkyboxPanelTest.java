@@ -1,26 +1,26 @@
 package view;
 
-import interface_adapter.change_skybox.ChangeSkyboxController;
-import interface_adapter.change_skybox.ChangeSkyboxPresenter;
-import interface_adapter.change_skybox.SkyboxViewModel;
-import org.junit.jupiter.api.Test;
-import use_case.change_skybox.ChangeSkyboxDataAccessInterface;
-import use_case.change_skybox.ChangeSkyboxInteractor;
-import use_case.change_skybox.SkyboxOption;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Random;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import interface_adapter.change_skybox.ChangeSkyboxController;
+import interface_adapter.change_skybox.ChangeSkyboxPresenter;
+import interface_adapter.change_skybox.SkyboxViewModel;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+import use_case.change_skybox.ChangeSkyboxDataAccessInterface;
+import use_case.change_skybox.ChangeSkyboxInteractor;
+import use_case.change_skybox.SkyboxOption;
+
 class SkyboxPanelTest {
     private final List<SkyboxOption> options = List.of(
-            new SkyboxOption("a", "Sky A"), new SkyboxOption("b", "Sky B"), new SkyboxOption("broken", "Broken"));
+            new SkyboxOption("a", "Sky A"), new SkyboxOption("b", "Sky B"),
+            new SkyboxOption("broken", "Broken"));
     private final List<String> loaded = new ArrayList<>();
     private final List<Skybox> shown = new ArrayList<>();
     private String current;
@@ -44,7 +44,8 @@ class SkyboxPanelTest {
         };
         SkyboxViewModel viewModel = new SkyboxViewModel();
         ChangeSkyboxController controller = new ChangeSkyboxController(
-                new ChangeSkyboxInteractor(skies, new ChangeSkyboxPresenter(viewModel), new Random(4)));
+                new ChangeSkyboxInteractor(skies, new ChangeSkyboxPresenter(viewModel),
+                        new Random(4)));
         SkyTextureSource textures = id -> {
             loaded.add(id);
             return id.equals("broken") ? Optional.empty() : Optional.of((x, y, z) -> 0);
@@ -64,7 +65,7 @@ class SkyboxPanelTest {
     }
 
     @Test
-    void pickingASkyShowsIt() {
+    void pickingSkyShowsIt() {
         SkyboxPanel panel = build();
         panel.choose(1);
         assertEquals("b", current);
@@ -78,12 +79,13 @@ class SkyboxPanelTest {
         SkyboxPanel panel = build();
         panel.clickRandom();
         assertNotEquals("a", current);
-        assertEquals(options.stream().filter(o -> o.id().equals(current)).findFirst().orElseThrow().name(),
+        assertEquals(options.stream().filter(o -> o.id().equals(current))
+                        .findFirst().orElseThrow().name(),
                 panel.selectedName());
     }
 
     @Test
-    void aSkyWhosePicturesAreMissingFallsBackToThePlainBackground() {
+    void skyWhosePicturesAreMissingFallsBackToThePlainBackground() {
         SkyboxPanel panel = build();
         panel.choose(2);
         assertNull(shown.get(shown.size() - 1));

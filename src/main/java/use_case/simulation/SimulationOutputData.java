@@ -1,10 +1,9 @@
 package use_case.simulation;
 
 import entity.Scene;
+import java.util.List;
 import use_case.scene.SceneViewData;
 import use_case.scene.SceneViewData.BallData;
-
-import java.util.List;
 
 /** Where every ball is now, plus where this frame sits in the rewind history. */
 public final class SimulationOutputData {
@@ -12,6 +11,7 @@ public final class SimulationOutputData {
     private final int historyIndex;
     private final int historyLength;
 
+    /** Creates the output. The list of balls is copied. */
     public SimulationOutputData(List<BallData> balls, int historyIndex, int historyLength) {
         this.balls = List.copyOf(balls);
         this.historyIndex = historyIndex;
@@ -19,7 +19,8 @@ public final class SimulationOutputData {
     }
 
     static SimulationOutputData from(Scene scene, int historyIndex, int historyLength) {
-        return new SimulationOutputData(SceneViewData.from(scene, null).getBalls(), historyIndex, historyLength);
+        return new SimulationOutputData(SceneViewData.from(scene, null).getBalls(), historyIndex,
+                historyLength);
     }
 
     public List<BallData> getBalls() {

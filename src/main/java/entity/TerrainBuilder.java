@@ -4,12 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-// Builds a Terrain from a ground level plus a list of TerrainFeatures.
-// Feature positions and sizes are in grid cells, so the same features give the same shape
-// at any cell size. Overlapping ground features add together.
-// BLOCK features become buildings and TREE features become trees. Each stands on the
-// lowest ground under it, so it never floats.
-
+/**
+ * Builds a Terrain from a ground level plus a list of TerrainFeatures. Feature positions and sizes
+ * are in grid cells, so the same features give the same shape at any cell size. Overlapping ground
+ * features add together.
+ *
+ * <p>BLOCK features become buildings and TREE features become trees. Each stands on the lowest
+ * ground under it, so it never floats.
+ */
 public final class TerrainBuilder {
 
     public static final int DEFAULT_GRID_SIZE = 48;
@@ -22,15 +24,18 @@ public final class TerrainBuilder {
     private int cols = DEFAULT_GRID_SIZE;
     private double cellSize = DEFAULT_CELL_SIZE;
 
+    /** Starts a terrain with this name, using the default grid and cell size. */
     public TerrainBuilder(String name) {
         this.name = name;
     }
 
+    /** Sets the base ground height in metres. */
     public TerrainBuilder ground(double ground) {
         this.ground = ground;
         return this;
     }
 
+    /** Sets the number of grid points in each direction. Both must be at least 2. */
     public TerrainBuilder gridSize(int rows, int cols) {
         if (rows < 2 || cols < 2) {
             throw new IllegalArgumentException("grid must be at least 2 x 2");
@@ -40,6 +45,7 @@ public final class TerrainBuilder {
         return this;
     }
 
+    /** Sets the distance between grid points in metres. It must be positive. */
     public TerrainBuilder cellSize(double cellSize) {
         if (cellSize <= 0) {
             throw new IllegalArgumentException("cellSize must be positive");
@@ -48,11 +54,13 @@ public final class TerrainBuilder {
         return this;
     }
 
+    /** Adds one hill, valley, ramp, block or tree. */
     public TerrainBuilder addFeature(TerrainFeature feature) {
         features.add(Objects.requireNonNull(feature, "feature"));
         return this;
     }
 
+    /** Adds every feature in the list. */
     public TerrainBuilder addFeatures(List<TerrainFeature> features) {
         for (TerrainFeature feature : features) {
             addFeature(feature);
@@ -60,6 +68,10 @@ public final class TerrainBuilder {
         return this;
     }
 
+    /**
+     * Builds the terrain: the ground plus every feature, with buildings and trees standing on the
+     * lowest ground under them.
+     */
     public Terrain build() {
         double[][] heights = new double[rows][cols];
         for (int row = 0; row < rows; row++) {
@@ -88,15 +100,18 @@ public final class TerrainBuilder {
         double y = feature.getY() * cellSize;
         double halfWidth = feature.getWidth() * cellSize / 2;
         double halfDepth = feature.getDepth() * cellSize / 2;
-        double base = lowestGroundUnder(ground, x - halfWidth, x + halfWidth, y - halfDepth, y + halfDepth);
-        return new Obstacle(Obstacle.Kind.BUILDING, x, y, halfWidth * 2, halfDepth * 2, base, feature.getHeight());
+        double base = lowestGroundUnder(ground, x - halfWidth, x + halfWidth, y - halfDepth,
+                y + halfDepth);
+        return new Obstacle(Obstacle.Kind.BUILDING, x, y, halfWidth * 2, halfDepth * 2, base,
+                feature.getHeight());
     }
 
     private Obstacle tree(Terrain ground, TerrainFeature feature) {
         double x = feature.getX() * cellSize;
         double y = feature.getY() * cellSize;
         double canopy = feature.getSize() * cellSize;
-        double base = lowestGroundUnder(ground, x - Obstacle.TRUNK_RADIUS, x + Obstacle.TRUNK_RADIUS,
+        double base = lowestGroundUnder(ground,
+                x - Obstacle.TRUNK_RADIUS, x + Obstacle.TRUNK_RADIUS,
                 y - Obstacle.TRUNK_RADIUS, y + Obstacle.TRUNK_RADIUS);
         return new Obstacle(Obstacle.Kind.TREE, x, y, canopy, canopy, base, feature.getHeight());
     }
@@ -107,7 +122,8 @@ public final class TerrainBuilder {
      * surface below the obstacle's base, so a ball could fall into the gap at the edge of the wall
      * instead of bouncing off it.
      */
-    private static double lowestGroundUnder(Terrain ground, double minX, double maxX, double minY, double maxY) {
+    private static double lowestGroundUnder(Terrain ground, double minX, double maxX, double minY,
+            double maxY) {
         double cell = ground.getCellSize();
         int colStart = Math.max(0, (int) Math.floor(minX / cell));
         int colEnd = Math.min(ground.getCols() - 1, (int) Math.ceil(maxX / cell));

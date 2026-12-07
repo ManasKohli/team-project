@@ -5,11 +5,14 @@ import use_case.scene.SceneFileException;
 import use_case.scene.SceneFileValidator;
 import use_case.scene.SceneViewData;
 
+/** Loads a scene file, checks its balls, and replaces the current scene with it. */
 public final class LoadSceneInteractor implements LoadSceneInputBoundary {
     private final LoadSceneDataAccessInterface dataAccess;
     private final LoadSceneOutputBoundary presenter;
 
-    public LoadSceneInteractor(LoadSceneDataAccessInterface dataAccess, LoadSceneOutputBoundary presenter) {
+    /** Creates the interactor. */
+    public LoadSceneInteractor(LoadSceneDataAccessInterface dataAccess,
+            LoadSceneOutputBoundary presenter) {
         this.dataAccess = dataAccess;
         this.presenter = presenter;
     }
@@ -21,7 +24,8 @@ public final class LoadSceneInteractor implements LoadSceneInputBoundary {
         try {
             loadedScene = dataAccess.load(input.getFilePath());
             SceneFileValidator.checkBallPresets(loadedScene);
-            viewData = SceneViewData.from(loadedScene, dataAccess.getHeightGrid(loadedScene.getTerrain()));
+            viewData = SceneViewData.from(loadedScene,
+                    dataAccess.getHeightGrid(loadedScene.getTerrain()));
         } catch (SceneFileException e) {
             presenter.prepareFailView(e.getMessage());
             return;

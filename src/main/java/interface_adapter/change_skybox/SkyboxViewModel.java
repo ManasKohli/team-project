@@ -14,6 +14,7 @@ public final class SkyboxViewModel {
         return state;
     }
 
+    /** Calls this listener whenever the state changes. */
     public void addListener(Consumer<SkyboxState> listener) {
         listeners.add(listener);
     }

@@ -4,11 +4,14 @@ import entity.Scene;
 import use_case.scene.SceneFileException;
 import use_case.scene.SceneFileValidator;
 
+/** Checks the current scene and saves it, or asks the user before replacing an existing file. */
 public final class SaveSceneInteractor implements SaveSceneInputBoundary {
     private final SaveSceneDataAccessInterface dataAccess;
     private final SaveSceneOutputBoundary presenter;
 
-    public SaveSceneInteractor(SaveSceneDataAccessInterface dataAccess, SaveSceneOutputBoundary presenter) {
+    /** Creates the interactor. */
+    public SaveSceneInteractor(SaveSceneDataAccessInterface dataAccess,
+            SaveSceneOutputBoundary presenter) {
         this.dataAccess = dataAccess;
         this.presenter = presenter;
     }
@@ -29,7 +32,8 @@ public final class SaveSceneInteractor implements SaveSceneInputBoundary {
             presenter.prepareFailView(e.getMessage());
             return;
         }
-        SaveSceneOutputData output = new SaveSceneOutputData(input.getFilePath(), input.getFileName());
+        SaveSceneOutputData output =
+                new SaveSceneOutputData(input.getFilePath(), input.getFileName());
         if (saved) {
             presenter.prepareSuccessView(output);
         } else {

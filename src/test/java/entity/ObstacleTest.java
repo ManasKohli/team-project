@@ -1,11 +1,11 @@
 package entity;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 
 class ObstacleTest {
     private static final double DELTA = 1e-9;
@@ -21,7 +21,7 @@ class ObstacleTest {
     }
 
     @Test
-    void treeCanopyIsARoundTop() {
+    void treeCanopyIsRoundTop() {
         Obstacle tree = new Obstacle(Obstacle.Kind.TREE, 5, 5, 4, 4, 0, 8);
         assertEquals(2, tree.canopyRadius(), DELTA);
         assertEquals(6, tree.canopyCentreZ(), DELTA);

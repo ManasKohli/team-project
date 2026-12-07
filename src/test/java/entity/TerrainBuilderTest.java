@@ -1,13 +1,12 @@
 package entity;
 
-import entity.TerrainFeature.Kind;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import entity.TerrainFeature.Kind;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class TerrainBuilderTest {
 
@@ -51,7 +50,7 @@ class TerrainBuilderTest {
     }
 
     @Test
-    void blockBecomesABuildingInMetres() {
+    void blockBecomesBuildingInMetres() {
         Terrain terrain = new TerrainBuilder("City").gridSize(20, 20).cellSize(2)
                 .addFeature(new TerrainFeature(Kind.BLOCK, 10, 6, 4, 12, null, 4, 2))
                 .build();
@@ -68,7 +67,7 @@ class TerrainBuilderTest {
     }
 
     @Test
-    void treeBecomesATree() {
+    void treeBecomesTree() {
         Terrain terrain = new TerrainBuilder("Park").gridSize(20, 20).cellSize(2).ground(1)
                 .addFeature(new TerrainFeature(Kind.TREE, 5, 5, 2, 8, null))
                 .build();
@@ -90,11 +89,12 @@ class TerrainBuilderTest {
         double lowestCorner = Math.min(Math.min(terrain.heightAt(8, 8), terrain.heightAt(12, 12)),
                 Math.min(terrain.heightAt(8, 12), terrain.heightAt(12, 8)));
         assertEquals(lowestCorner, building.getBase(), DELTA);
-        assertTrue(building.getBase() < terrain.heightAt(12, 10), "uphill side is higher than the base");
+        assertTrue(building.getBase() < terrain.heightAt(12, 10),
+                "uphill side is higher than the base");
     }
 
     @Test
-    void buildingBaseAccountsForADipBetweenTheSampledCorners() {
+    void buildingBaseAccountsForDipBetweenTheSampledCorners() {
         // A valley sits under the middle of the building's south wall, dipping the ground to 0
         // there, while every corner and the centre stay at the ground level of 5. A base picked
         // from only those five points would float above the dip and leave a gap under the wall.
@@ -108,7 +108,7 @@ class TerrainBuilderTest {
     }
 
     @Test
-    void treeBaseAccountsForADipNearTheTrunkThatMissesItsCentre() {
+    void treeBaseAccountsForDipNearTheTrunkThatMissesItsCentre() {
         // The dip sits just beside the trunk's centre point, close enough that the trunk still
         // touches it, but a single sample taken exactly at the centre would miss it entirely.
         Terrain terrain = new TerrainBuilder("Notch").gridSize(40, 40).cellSize(1).ground(5)

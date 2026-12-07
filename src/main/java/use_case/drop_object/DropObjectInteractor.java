@@ -3,16 +3,17 @@ package use_case.drop_object;
 import entity.Ball;
 import entity.Balls;
 import entity.Scene;
+import java.util.Objects;
 import use_case.scene.SceneViewData;
 
-import java.util.Objects;
-
+/** Adds a ball to the scene above the clicked spot and saves the edit to the rewind history. */
 public final class DropObjectInteractor implements DropObjectInputBoundary {
 
     private final DropObjectOutputBoundary outputBoundary;
     private final DropObjectDataAccessInterface dataAccess;
     private final Balls ballFactory;
 
+    /** Creates the interactor. */
     public DropObjectInteractor(Balls ballFactory,
                                 DropObjectOutputBoundary outputBoundary,
                                 DropObjectDataAccessInterface dataAccess) {
@@ -45,6 +46,7 @@ public final class DropObjectInteractor implements DropObjectInputBoundary {
                 inputData.getPreset(), x, y, bottomHeight, inputData.getDropSpeed());
         scene.addBall(ball);
         int historyLength = dataAccess.saveCurrentScene(scene);
-        outputBoundary.presentDropResult(new DropObjectOutputData(true, SceneViewData.from(scene), historyLength));
+        outputBoundary.presentDropResult(new DropObjectOutputData(true, SceneViewData.from(scene),
+                historyLength));
     }
 }

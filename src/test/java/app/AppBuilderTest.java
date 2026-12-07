@@ -1,15 +1,14 @@
 package app;
 
-import data_access.LlmTerrainSource;
-import data_access.OfflineTerrainSource;
-import data_access.SkyboxRepository;
-import org.junit.jupiter.api.Test;
-
-import java.util.Random;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import data_access.LlmTerrainSource;
+import data_access.OfflineTerrainSource;
+import data_access.SkyboxRepository;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
 
 class AppBuilderTest {
 
@@ -26,13 +25,15 @@ class AppBuilderTest {
     }
 
     @Test
-    void appStartPicksASkyAndSwitchingScenesKeepsIt() {
+    void appStartPicksSkyAndSwitchingScenesKeepsIt() {
         SkyboxRepository skies = new SkyboxRepository();
-        new AppBuilder(Main.townPreviewScene(), new data_access.SceneTerrainMapper()).addSkyboxUseCase(skies, new Random(5));
+        new AppBuilder(Main.townPreviewScene(), new data_access.SceneTerrainMapper())
+                .addSkyboxUseCase(skies, new Random(5));
         String first = skies.getCurrentSkyboxId();
         assertNotNull(first);
 
-        new AppBuilder(Main.flatPreviewScene(), new data_access.SceneTerrainMapper()).addSkyboxUseCase(skies, new Random(6));
+        new AppBuilder(Main.flatPreviewScene(), new data_access.SceneTerrainMapper())
+                .addSkyboxUseCase(skies, new Random(6));
         assertEquals(first, skies.getCurrentSkyboxId());
     }
 }

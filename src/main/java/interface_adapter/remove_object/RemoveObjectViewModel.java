@@ -1,10 +1,12 @@
 package interface_adapter.remove_object;
 
+/** The outcome of the last removal, for the drop panel to show. */
 public final class RemoveObjectViewModel {
 
     private boolean hasResult;
     private int lastRemovedCount;
 
+    /** Returns whether a removal has been tried yet. */
     public boolean hasResult() {
         return hasResult;
     }
@@ -13,6 +15,7 @@ public final class RemoveObjectViewModel {
         return lastRemovedCount;
     }
 
+    /** Returns the message for the last removal, or "" before the first one. */
     public String getStatusMessage() {
         if (!hasResult) {
             return "";

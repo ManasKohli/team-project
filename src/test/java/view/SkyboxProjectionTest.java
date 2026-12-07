@@ -1,9 +1,9 @@
 package view;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 
 class SkyboxProjectionTest {
     private static final double TOLERANCE = 1e-9;
@@ -31,7 +31,8 @@ class SkyboxProjectionTest {
     void theTopOfThePanelIsHalfTheFieldOfViewUp() {
         double[] direction = new double[3];
         new SkyboxProjection(START, 0, 400, 300).direction(199.5, -0.5, direction);
-        assertEquals(SkyboxProjection.VERTICAL_FIELD_OF_VIEW / 2, Math.atan2(direction[1], direction[2]), TOLERANCE);
+        assertEquals(SkyboxProjection.VERTICAL_FIELD_OF_VIEW / 2,
+                Math.atan2(direction[1], direction[2]), TOLERANCE);
     }
 
     @Test
@@ -42,7 +43,7 @@ class SkyboxProjectionTest {
     }
 
     @Test
-    void pitchingDownTiltsTheSkyCameraDownByAShare() {
+    void pitchingDownTiltsTheSkyCameraDownByShare() {
         double[] middle = middle(new SkyboxProjection(START, Math.PI / 2, 400, 300));
         double tilt = Math.atan2(-middle[1], middle[2]);
         assertEquals(SkyboxProjection.PITCH_SCALE * Math.PI / 2, tilt, TOLERANCE);

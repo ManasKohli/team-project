@@ -3,16 +3,15 @@ package view;
 import interface_adapter.change_skybox.ChangeSkyboxController;
 import interface_adapter.change_skybox.SkyboxState;
 import interface_adapter.change_skybox.SkyboxViewModel;
-
+import java.awt.BorderLayout;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import java.awt.BorderLayout;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Consumer;
 
 /**
  * A sky picker and a Random button, stacked to fit the left panel.
@@ -33,7 +32,8 @@ final class SkyboxPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
         this.textures = Objects.requireNonNull(textures, "textures");
         this.showSky = Objects.requireNonNull(showSky, "showSky");
-        // Sky names are long; keep the box narrow so it fits the left panel. The open list still shows full names.
+        // Sky names are long; keep the box narrow so it fits the left panel. The open list still
+        // shows full names.
         choices.setPrototypeDisplayValue("Sky 00");
 
         JLabel label = new JLabel("Sky");

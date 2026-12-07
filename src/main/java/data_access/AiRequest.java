@@ -2,11 +2,13 @@ package data_access;
 
 import java.util.List;
 
-public class AIRequest {
+/** The JSON body sent to the LLM chat API: which model to use and the conversation so far. */
+public class AiRequest {
     private String model;
     private List<Message> messages;
 
-    public AIRequest(List<Message> messages, String model) {
+    /** Creates a request for this model with these messages. */
+    public AiRequest(List<Message> messages, String model) {
         this.messages = messages;
         this.model = model;
     }

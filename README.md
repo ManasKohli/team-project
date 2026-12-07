@@ -50,3 +50,7 @@ Person A owns LLM terrain generation, response validation, and the prompt/loadin
 For terminal builds, set `JAVA_HOME` to JDK 26. On macOS, run `export JAVA_HOME=$(/usr/libexec/java_home -v 26)`. Run `mvn compile exec:java` to launch the app, `mvn test` for the suite or `mvn -Dtest=PlaneTerrainTest test` for the flat-terrain cases.
 
 If the app runs into missing package errors, reload maven and run the application again.
+
+## Code style
+
+`checkstyle.xml` holds the team's style rules: Google Java Style with 4-space indents and underscores allowed in package names. Run `mvn checkstyle:check` to list violations; `mvn verify` runs it too. Violations are reported as warnings and don't fail the build yet. In IntelliJ, the CheckStyle-IDEA plugin already uses this file, so open the **CheckStyle** tool window to check the current file.

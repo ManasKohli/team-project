@@ -50,7 +50,8 @@ final class ObstacleCollisions {
             return new Contact(away.scale(1 / distance), radius - distance);
         }
         // The centre is inside the box: leave through the nearest wall or the roof.
-        double[] gaps = {p.getX() - minX, maxX - p.getX(), p.getY() - minY, maxY - p.getY(), box.top() - p.getZ()};
+        double[] gaps = {p.getX() - minX, maxX - p.getX(), p.getY() - minY, maxY - p.getY(),
+                box.top() - p.getZ()};
         Vector3D[] normals = {new Vector3D(-1, 0, 0), new Vector3D(1, 0, 0),
                 new Vector3D(0, -1, 0), new Vector3D(0, 1, 0), UP};
         int nearest = 0;
@@ -84,7 +85,8 @@ final class ObstacleCollisions {
         }
         if (across <= Obstacle.TRUNK_RADIUS && z == p.getZ()) {
             // The centre is inside the trunk: push straight out sideways.
-            Vector3D sideways = across > 0 ? new Vector3D(dx / across, dy / across, 0) : new Vector3D(1, 0, 0);
+            Vector3D sideways = across > 0 ? new Vector3D(dx / across, dy / across, 0)
+                    : new Vector3D(1, 0, 0);
             return new Contact(sideways, Obstacle.TRUNK_RADIUS - across + radius);
         }
         double scale = across > Obstacle.TRUNK_RADIUS ? Obstacle.TRUNK_RADIUS / across : 1;

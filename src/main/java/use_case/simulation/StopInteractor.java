@@ -12,7 +12,9 @@ public final class StopInteractor implements StopInputBoundary {
     private final SimulationDataAccessInterface dataAccess;
     private final SimulationOutputBoundary presenter;
 
-    public StopInteractor(SimulationDataAccessInterface dataAccess, SimulationOutputBoundary presenter) {
+    /** Creates the interactor. */
+    public StopInteractor(SimulationDataAccessInterface dataAccess,
+            SimulationOutputBoundary presenter) {
         this.dataAccess = dataAccess;
         this.presenter = presenter;
     }

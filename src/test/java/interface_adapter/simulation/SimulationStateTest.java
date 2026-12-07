@@ -1,16 +1,15 @@
 package interface_adapter.simulation;
 
-import entity.Obstacle;
-import entity.Scene;
-import entity.Terrain;
-import org.junit.jupiter.api.Test;
-import use_case.scene.SceneViewData;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import entity.Obstacle;
+import entity.Scene;
+import entity.Terrain;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import use_case.scene.SceneViewData;
 
 class SimulationStateTest {
 
@@ -27,7 +26,8 @@ class SimulationStateTest {
         assertEquals(0.5, tree.base);
         assertEquals(5, tree.height);
 
-        SimulationState moved = state.withBalls(List.of(), "Playing").withSimSpeed(2).withFileStatus("Saved");
+        SimulationState moved =
+                state.withBalls(List.of(), "Playing").withSimSpeed(2).withFileStatus("Saved");
         assertSame(state.getObstacles(), moved.getObstacles());
     }
 

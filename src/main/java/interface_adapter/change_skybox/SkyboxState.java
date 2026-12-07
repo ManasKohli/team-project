@@ -10,6 +10,10 @@ public final class SkyboxState {
     private final String selectedId;
     private final String error;
 
+    /**
+     * Creates a state. The ids and names are copied and must line up one to one; a null error
+     * becomes "".
+     */
     public SkyboxState(List<String> ids, List<String> names, String selectedId, String error) {
         if (ids.size() != names.size()) {
             throw new IllegalArgumentException("Each skybox needs exactly one name");

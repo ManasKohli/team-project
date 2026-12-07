@@ -1,14 +1,13 @@
 package entity;
 
-import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class TerrainTest {
 
@@ -98,6 +97,7 @@ class TerrainTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new Terrain("x", 1, new double[][] {{0, 0}, {0}}));
     }
+
     @Test
     void surfaceHeightIncludesBuildingRoofs() {
         Terrain terrain = new Terrain("t", 1, new double[10][10],
@@ -121,7 +121,8 @@ class TerrainTest {
 
     @Test
     void obstaclesCannotBeChanged() {
-        List<Obstacle> list = new ArrayList<>(List.of(new Obstacle(Obstacle.Kind.TREE, 5, 5, 2, 2, 0, 4)));
+        List<Obstacle> list =
+                new ArrayList<>(List.of(new Obstacle(Obstacle.Kind.TREE, 5, 5, 2, 2, 0, 4)));
         Terrain terrain = new Terrain("t", 1, new double[10][10], list);
         list.clear();
         assertEquals(1, terrain.getObstacles().size());

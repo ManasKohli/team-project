@@ -1,5 +1,12 @@
 package app;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.FileSceneDataAccess;
 import data_access.InMemorySceneDataAccess;
 import data_access.SceneTerrainMapper;
@@ -22,6 +29,18 @@ import interface_adapter.simulation.SceneView;
 import interface_adapter.simulation.SimulationController;
 import interface_adapter.simulation.SimulationState;
 import interface_adapter.simulation.SimulationViewModel;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JPanel;
+import javax.swing.JSlider;
+import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,26 +55,6 @@ import use_case.simulation.SetGravityInteractor;
 import use_case.simulation.SetSpeedInteractor;
 import use_case.simulation.StepInteractor;
 import use_case.simulation.StopInteractor;
-
-import javax.swing.JPanel;
-import javax.swing.JSlider;
-import javax.swing.SwingUtilities;
-import java.awt.BorderLayout;
-import java.awt.Component;
-import java.awt.Container;
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlaneTerrainTest {
     @TempDir
@@ -73,14 +72,16 @@ class PlaneTerrainTest {
         initialScene = Main.flatPreviewScene();
         InMemorySceneDataAccess scenes = new InMemorySceneDataAccess(initialScene);
         files = new FileSceneDataAccess(scenes, mapper);
-        SceneViewData data = SceneViewData.from(initialScene, mapper.toHeightGrid(initialScene.getTerrain()));
+        SceneViewData data =
+                SceneViewData.from(initialScene, mapper.toHeightGrid(initialScene.getTerrain()));
         SimulationViewModel model = new SimulationViewModel(SimulationState.from(data, ""));
         presenter = new ScenePresenter(model);
         drops = new DropObjectController(new DropObjectInteractor(new Balls(),
                 new DropObjectPresenter(new DropObjectViewModel(), model), scenes));
         removals = new RemoveObjectController(new RemoveObjectInteractor(
                 new RemoveObjectPresenter(new RemoveObjectViewModel(), model), scenes));
-        SimulationController simulation = new SimulationController(new PlayInteractor(scenes, presenter),
+        SimulationController simulation = new SimulationController(
+                new PlayInteractor(scenes, presenter),
                 new StepInteractor(scenes, presenter, new SimplePhysicsEngine()),
                 new StopInteractor(scenes, presenter), new SetSpeedInteractor(scenes, presenter),
                 new SetGravityInteractor(scenes, presenter),
@@ -92,7 +93,7 @@ class PlaneTerrainTest {
     @Test
     void playPauseAndStopDriveTheClockAndBalls() {
         presenter.orbitCamera(10, -5);
-        CameraPose camera = view.camera;
+        final CameraPose camera = view.camera;
         // Give the ball a push so it visibly moves on the flat plane.
         initialScene.getBalls().get(0).setVelocity(new Vector3D(3, 0, 0));
 
@@ -122,19 +123,19 @@ class PlaneTerrainTest {
     }
 
     @Test
-    void droppingAfterRewindStartsANewHistoryFromTheSelectedFrame() {
-        Ball original = initialScene.getBalls().getFirst();
+    void droppingAfterRewindStartsNewHistoryFromTheSelectedFrame() {
+        final Ball original = initialScene.getBalls().getFirst();
         presenter.playRequested();
         drops.execute(1, 4, 4, 0);
         drops.execute(2, 8, 8, 0);
         presenter.clockTicked(0.1);
         presenter.clockTicked(0.1);
-        int oldEnd = view.state.getHistoryIndex();
+        final int oldEnd = view.state.getHistoryIndex();
 
         presenter.rewindRequested(0);
         assertEquals(List.of(original), initialScene.getBalls());
         drops.execute(2, 6, 6, 0);
-        Ball newDrop = initialScene.getBalls().get(1);
+        final Ball newDrop = initialScene.getBalls().get(1);
         assertEquals(1, view.state.getHistoryIndex(), "the slider moves to the drop immediately");
         assertEquals(2, view.state.getHistoryLength());
 
@@ -151,7 +152,7 @@ class PlaneTerrainTest {
 
     @Test
     void removingAfterRewindKeepsTheRemovedBallOutOfTheNewFuture() {
-        Ball original = initialScene.getBalls().getFirst();
+        final Ball original = initialScene.getBalls().getFirst();
         presenter.playRequested();
         drops.execute(1, 4, 4, 0);
         presenter.clockTicked(0.1);
@@ -160,7 +161,8 @@ class PlaneTerrainTest {
         presenter.rewindRequested(1);
 
         removals.removeAt(0, 0, 0);
-        assertEquals(oldLength, view.state.getHistoryLength(), "a missed removal preserves the future");
+        assertEquals(oldLength, view.state.getHistoryLength(),
+                "a missed removal preserves the future");
         removals.removeAt(4, 4, 0);
         assertEquals(List.of(original), initialScene.getBalls());
         presenter.rewindRequested(oldLength - 1);
@@ -241,11 +243,14 @@ class PlaneTerrainTest {
         SwingUtilities.invokeAndWait(() -> {
             Scene scene = Main.flatPreviewScene();
             JPanel preview = Main.createPreview(scene);
-            JPanel controls = (JPanel) ((BorderLayout) preview.getLayout()).getLayoutComponent(BorderLayout.SOUTH);
+            JPanel controls = (JPanel) ((BorderLayout) preview.getLayout())
+                    .getLayoutComponent(BorderLayout.SOUTH);
             JSlider gravity = allComponents(controls).stream()
                     .filter(JSlider.class::isInstance).map(JSlider.class::cast)
-                    .filter(slider -> "Gravity".equals(slider.getAccessibleContext().getAccessibleName()))
-                    .findFirst().orElseThrow(() -> new AssertionError("Missing global gravity slider"));
+                    .filter(slider -> "Gravity".equals(
+                            slider.getAccessibleContext().getAccessibleName()))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError("Missing global gravity slider"));
             assertEquals(9.81, scene.getGravity());
             gravity.setValueIsAdjusting(true);
             gravity.setValue(gravity.getMaximum());
@@ -324,7 +329,7 @@ class PlaneTerrainTest {
     @Test
     void cancellingAndFailedLoadsPreserveThePlane() {
         presenter.orbitCamera(8, -12);
-        CameraPose camera = view.camera;
+        final CameraPose camera = view.camera;
         SimulationState original = view.state;
         presenter.saveRequested();
         presenter.loadRequested();
@@ -339,7 +344,7 @@ class PlaneTerrainTest {
     }
 
     @Test
-    void presenterAsksTheViewBeforeReplacingAFile() throws Exception {
+    void presenterAsksTheViewBeforeReplacingFile() throws Exception {
         view.savePath = directory.resolve("plane.json");
         Files.writeString(view.savePath, "original contents");
         presenter.saveRequested();

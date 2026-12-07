@@ -1,20 +1,25 @@
 package entity;
 
-// Good-enough sphere physics on a heightmap (plan section 9).
-// - Gravity always pulls down.
-// - When a ball would end up under the ground, it is put back on top and the part of its
-//   velocity going into the ground is removed, so it rolls along the slope.
-//   Hitting hard enough flips that part instead, scaled by the preset's bounciness.
-// - Friction slowly drains speed while touching the ground, so balls settle in valleys.
-// - Ground that rises too steeply is a wall: the ball bounces back instead of climbing it.
-// - Buildings and trees are solid. A ball that overlaps one is pushed back out and bounces off it
-//   by the same rule as the ground. Roofs count as ground, so friction applies there too.
-// - Balls stop at the edge of the terrain.
-// - Balls bounce off each other. The push is shared by mass, so a marble barely moves a bowling ball,
-//   and the pair bounces by the geometric mean of the two presets' bounciness. There is no spin or ball-to-ball friction.
-
 import java.util.List;
 
+/**
+ * Good-enough sphere physics on a heightmap (plan section 9).
+ *
+ * <ul>
+ *   <li>Gravity always pulls down.
+ *   <li>When a ball would end up under the ground, it is put back on top and the part of its
+ *       velocity going into the ground is removed, so it rolls along the slope. Hitting hard
+ *       enough flips that part instead, scaled by the preset's bounciness.
+ *   <li>Friction slowly drains speed while touching the ground, so balls settle in valleys.
+ *   <li>Ground that rises too steeply is a wall: the ball bounces back instead of climbing it.
+ *   <li>Buildings and trees are solid. A ball that overlaps one is pushed back out and bounces off
+ *       it by the same rule as the ground. Roofs count as ground, so friction applies there too.
+ *   <li>Balls stop at the edge of the terrain.
+ *   <li>Balls bounce off each other. The push is shared by mass, so a marble barely moves a
+ *       bowling ball, and the pair bounces by the geometric mean of the two presets' bounciness.
+ *       There is no spin or ball-to-ball friction.
+ * </ul>
+ */
 public final class SimplePhysicsEngine implements PhysicsEngine {
 
     /** Longest step simulated at once, in seconds. Bigger dt values are split up. */
@@ -60,9 +65,10 @@ public final class SimplePhysicsEngine implements PhysicsEngine {
     }
 
     /**
-     * Moves a ball to where it wanted to go, then keeps it inside the terrain, on top of the ground and
-     * out of buildings and trees. from is where it was, so a jump into steep ground counts as a wall.
-     * Passing the same point as from and next only pushes the ball back out of whatever it overlaps.
+     * Moves a ball to where it wanted to go, then keeps it inside the terrain, on top of the ground
+     * and out of buildings and trees. from is where it was, so a jump into steep ground counts as a
+     * wall. Passing the same point as from and next only pushes the ball back out of whatever it
+     * overlaps.
      */
     private static void resolveSurfaces(Ball ball, Terrain terrain, Vector3D from, Vector3D target,
                                         Vector3D targetVelocity) {
@@ -83,7 +89,8 @@ public final class SimplePhysicsEngine implements PhysicsEngine {
         if (next.getZ() - radius < ground && isWall(terrain, position, next, ground)) {
             next = new Vector3D(position.getX(), position.getY(), next.getZ());
             double bounce = -preset.getBounciness();
-            velocity = new Vector3D(velocity.getX() * bounce, velocity.getY() * bounce, velocity.getZ());
+            velocity = new Vector3D(velocity.getX() * bounce, velocity.getY() * bounce,
+                    velocity.getZ());
             ground = terrain.heightAt(next.getX(), next.getY());
         }
 
@@ -119,7 +126,8 @@ public final class SimplePhysicsEngine implements PhysicsEngine {
 
     /**
      * Pushes two overlapping balls apart and swaps momentum along the line between their centres.
-     * The lighter ball moves further, and the pair bounces by the geometric mean of the two presets' bounciness.
+     * The lighter ball moves further, and the pair bounces by the geometric mean of the two
+     * presets' bounciness.
      */
     private static void collide(Ball a, Ball b, Terrain terrain) {
         Vector3D offset = b.getPosition().subtract(a.getPosition());
@@ -140,7 +148,8 @@ public final class SimplePhysicsEngine implements PhysicsEngine {
 
         double closing = a.getVelocity().subtract(b.getVelocity()).dot(normal);
         if (closing > 0) {
-            double bounciness = Math.sqrt(a.getPreset().getBounciness() * b.getPreset().getBounciness());
+            double bounciness =
+                    Math.sqrt(a.getPreset().getBounciness() * b.getPreset().getBounciness());
             if (closing * bounciness < MIN_BOUNCE_SPEED) {
                 bounciness = 0;
             }

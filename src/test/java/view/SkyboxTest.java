@@ -1,13 +1,12 @@
 package view;
 
-import org.junit.jupiter.api.Test;
-
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import org.junit.jupiter.api.Test;
 
 class SkyboxTest {
 
@@ -19,7 +18,8 @@ class SkyboxTest {
             for (double pitch = -Math.PI / 2; pitch <= Math.PI / 2; pitch += 0.7) {
                 BufferedImage panel = paint(skybox, 301, 151, yaw, pitch);
                 for (int[] p : new int[][] {{0, 0}, {300, 0}, {0, 150}, {300, 150}, {150, 75}}) {
-                    assertEquals(sky, panel.getRGB(p[0], p[1]) & 0xffffff, "pixel " + p[0] + "," + p[1]);
+                    assertEquals(sky, panel.getRGB(p[0], p[1]) & 0xffffff,
+                            "pixel " + p[0] + "," + p[1]);
                 }
             }
         }
@@ -44,12 +44,15 @@ class SkyboxTest {
     }
 
     @Test
-    void ignoresAnEmptyPanelAndRejectsAMissingTexture() {
-        new Skybox((x, y, z) -> 0).paint(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB).createGraphics(), 0, 0, 0, 0);
+    void ignoresAnEmptyPanelAndRejectsMissingTexture() {
+        new Skybox((x, y, z) -> 0)
+                .paint(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB)
+                .createGraphics(), 0, 0, 0, 0);
         assertThrows(NullPointerException.class, () -> new Skybox(null));
     }
 
-    private static BufferedImage paint(Skybox skybox, int width, int height, double yaw, double pitch) {
+    private static BufferedImage paint(Skybox skybox, int width, int height, double yaw,
+            double pitch) {
         BufferedImage panel = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics = panel.createGraphics();
         skybox.paint(graphics, width, height, yaw, pitch);

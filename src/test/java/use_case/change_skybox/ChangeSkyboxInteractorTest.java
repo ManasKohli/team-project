@@ -1,25 +1,26 @@
 package use_case.change_skybox;
 
-import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+
 class ChangeSkyboxInteractorTest {
     private static final List<SkyboxOption> SKIES = List.of(
-            new SkyboxOption("a", "Sky A"), new SkyboxOption("b", "Sky B"), new SkyboxOption("c", "Sky C"));
+            new SkyboxOption("a", "Sky A"), new SkyboxOption("b", "Sky B"),
+            new SkyboxOption("c", "Sky C"));
 
     @Test
-    void choosingAKnownSkyShowsItAndRemembersIt() {
+    void choosingKnownSkyShowsItAndRemembersIt() {
         FakeSkies skies = new FakeSkies(SKIES, null);
         RecordingPresenter presenter = new RecordingPresenter();
-        new ChangeSkyboxInteractor(skies, presenter, new Random(1)).execute(ChangeSkyboxInputData.choose("b"));
+        new ChangeSkyboxInteractor(skies, presenter, new Random(1))
+                .execute(ChangeSkyboxInputData.choose("b"));
 
         assertEquals("b", skies.current);
         assertEquals(new SkyboxOption("b", "Sky B"), presenter.success.getSelected());
@@ -31,7 +32,8 @@ class ChangeSkyboxInteractorTest {
     void choosingAnUnknownSkyFailsAndKeepsTheCurrentOne() {
         FakeSkies skies = new FakeSkies(SKIES, "a");
         RecordingPresenter presenter = new RecordingPresenter();
-        new ChangeSkyboxInteractor(skies, presenter, new Random(1)).execute(ChangeSkyboxInputData.choose("zzz"));
+        new ChangeSkyboxInteractor(skies, presenter, new Random(1))
+                .execute(ChangeSkyboxInputData.choose("zzz"));
 
         assertEquals("a", skies.current);
         assertNull(presenter.success);
@@ -43,7 +45,8 @@ class ChangeSkyboxInteractorTest {
         for (int seed = 0; seed < 50; seed++) {
             FakeSkies skies = new FakeSkies(SKIES, "b");
             RecordingPresenter presenter = new RecordingPresenter();
-            new ChangeSkyboxInteractor(skies, presenter, new Random(seed)).execute(ChangeSkyboxInputData.random());
+            new ChangeSkyboxInteractor(skies, presenter, new Random(seed))
+                    .execute(ChangeSkyboxInputData.random());
             assertNotEquals("b", skies.current);
             assertEquals(skies.current, presenter.success.getSelected().id());
         }
@@ -55,7 +58,8 @@ class ChangeSkyboxInteractorTest {
         Random random = new Random(7);
         for (int i = 0; i < 100; i++) {
             FakeSkies skies = new FakeSkies(SKIES, "a");
-            new ChangeSkyboxInteractor(skies, new RecordingPresenter(), random).execute(ChangeSkyboxInputData.random());
+            new ChangeSkyboxInteractor(skies, new RecordingPresenter(), random)
+                    .execute(ChangeSkyboxInputData.random());
             if (!seen.contains(skies.current)) {
                 seen.add(skies.current);
             }
@@ -67,12 +71,13 @@ class ChangeSkyboxInteractorTest {
     void randomWithOnlyOneSkyKeepsIt() {
         FakeSkies skies = new FakeSkies(List.of(new SkyboxOption("only", "Only")), "only");
         RecordingPresenter presenter = new RecordingPresenter();
-        new ChangeSkyboxInteractor(skies, presenter, new Random(3)).execute(ChangeSkyboxInputData.random());
+        new ChangeSkyboxInteractor(skies, presenter, new Random(3))
+                .execute(ChangeSkyboxInputData.random());
         assertEquals("only", presenter.success.getSelected().id());
     }
 
     @Test
-    void firstStartUpPicksARandomSky() {
+    void firstStartUpPicksRandomSky() {
         List<String> picked = new ArrayList<>();
         for (int seed = 0; seed < 30; seed++) {
             FakeSkies skies = new FakeSkies(SKIES, null);
@@ -87,23 +92,26 @@ class ChangeSkyboxInteractorTest {
     void laterStartUpsKeepTheChosenSky() {
         FakeSkies skies = new FakeSkies(SKIES, "c");
         RecordingPresenter presenter = new RecordingPresenter();
-        new ChangeSkyboxInteractor(skies, presenter, new Random(1)).execute(ChangeSkyboxInputData.startUp());
+        new ChangeSkyboxInteractor(skies, presenter, new Random(1))
+                .execute(ChangeSkyboxInputData.startUp());
         assertEquals("c", presenter.success.getSelected().id());
     }
 
     @Test
-    void startUpReplacesASkyThatNoLongerExists() {
+    void startUpReplacesSkyThatNoLongerExists() {
         FakeSkies skies = new FakeSkies(SKIES, "gone");
         RecordingPresenter presenter = new RecordingPresenter();
-        new ChangeSkyboxInteractor(skies, presenter, new Random(1)).execute(ChangeSkyboxInputData.startUp());
+        new ChangeSkyboxInteractor(skies, presenter, new Random(1))
+                .execute(ChangeSkyboxInputData.startUp());
         assertTrue(SKIES.contains(presenter.success.getSelected()));
     }
 
     @Test
-    void noSkiesIsAFailure() {
+    void noSkiesIsFailure() {
         FakeSkies skies = new FakeSkies(List.of(), null);
         RecordingPresenter presenter = new RecordingPresenter();
-        new ChangeSkyboxInteractor(skies, presenter, new Random(1)).execute(ChangeSkyboxInputData.startUp());
+        new ChangeSkyboxInteractor(skies, presenter, new Random(1))
+                .execute(ChangeSkyboxInputData.startUp());
         assertEquals("No skyboxes are available", presenter.error);
         assertNull(skies.current);
     }

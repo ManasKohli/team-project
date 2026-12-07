@@ -1,18 +1,17 @@
 package data_access;
 
-import org.junit.jupiter.api.Test;
-import use_case.change_skybox.SkyboxOption;
-
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import use_case.change_skybox.SkyboxOption;
 
 class SkyboxRepositoryTest {
 
@@ -44,7 +43,7 @@ class SkyboxRepositoryTest {
     }
 
     @Test
-    void aCubemapHasSixSquareFacesAndIsReadOnce() {
+    void cubemapHasSixSquareFacesAndIsReadOnce() {
         SkyboxRepository skies = new SkyboxRepository();
         SkyboxImages images = skies.loadImages("20250701_162804_0694").orElseThrow();
         assertTrue(images.isCubemap());
@@ -63,10 +62,11 @@ class SkyboxRepositoryTest {
     }
 
     @Test
-    void unknownSkiesAndAMissingIndexAreEmpty() {
+    void unknownSkiesAndMissingIndexAreEmpty() {
         assertTrue(new SkyboxRepository().loadImages("nope").isEmpty());
         assertTrue(new SkyboxRepository().loadImages(null).isEmpty());
-        assertTrue(new SkyboxRepository("/texture/missing-index.txt").availableSkyboxes().isEmpty());
+        assertTrue(new SkyboxRepository("/texture/missing-index.txt")
+                .availableSkyboxes().isEmpty());
     }
 
     @Test
@@ -78,7 +78,7 @@ class SkyboxRepositoryTest {
     }
 
     @Test
-    void rotationsTurnAQuarterEachWay() {
+    void rotationsTurnQuarterEachWay() {
         // 2 wide, 1 tall: left pixel 1, right pixel 2.
         BufferedImage image = new BufferedImage(2, 1, BufferedImage.TYPE_INT_RGB);
         image.setRGB(0, 0, 1);

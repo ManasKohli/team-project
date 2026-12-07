@@ -7,10 +7,12 @@ import use_case.generate_terrain.GenerateTerrainInputData;
 public final class GenerateTerrainController {
     private final GenerateTerrainInputBoundary generateTerrain;
 
+    /** Creates a controller that sends requests to this use case. */
     public GenerateTerrainController(GenerateTerrainInputBoundary generateTerrain) {
         this.generateTerrain = generateTerrain;
     }
 
+    /** Generates a terrain from the text the user typed. */
     public void execute(String prompt) {
         generateTerrain.execute(new GenerateTerrainInputData(prompt));
     }

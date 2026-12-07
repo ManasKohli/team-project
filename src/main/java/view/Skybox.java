@@ -6,8 +6,8 @@ import java.awt.image.BufferedImage;
 import java.util.Objects;
 
 /**
- * Paints a sky behind the terrain. It turns with the camera's yaw and tilts with its pitch.
- * The picture is traced at a lower resolution, since the sky is soft, and kept until the angle or size
+ * Paints a sky behind the terrain. It turns with the camera's yaw and tilts with its pitch. The
+ * picture is traced at a lower resolution, since the sky is soft, and kept until the angle or size
  * changes, so the simulation running does not redraw it.
  */
 final class Skybox {
@@ -49,17 +49,21 @@ final class Skybox {
         for (int row = 0; row < traceHeight; row++) {
             for (int column = 0; column < traceWidth; column++) {
                 projection.direction(column, row, direction);
-                pixels[row * traceWidth + column] = texture.colourToward(direction[0], direction[1], direction[2]);
+                pixels[row * traceWidth + column] =
+                        texture.colourToward(direction[0], direction[1], direction[2]);
             }
         }
-        BufferedImage traced = new BufferedImage(traceWidth, traceHeight, BufferedImage.TYPE_INT_RGB);
+        BufferedImage traced =
+                new BufferedImage(traceWidth, traceHeight, BufferedImage.TYPE_INT_RGB);
         traced.setRGB(0, 0, traceWidth, traceHeight, pixels, 0, traceWidth);
 
         BufferedImage full = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D drawing = full.createGraphics();
         try {
-            drawing.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            drawing.drawImage(traced, 0, 0, traceWidth * TRACE_STEP, traceHeight * TRACE_STEP, null);
+            drawing.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            drawing.drawImage(traced, 0, 0, traceWidth * TRACE_STEP,
+                    traceHeight * TRACE_STEP, null);
         } finally {
             drawing.dispose();
         }

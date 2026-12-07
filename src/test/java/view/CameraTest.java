@@ -1,5 +1,11 @@
 package view;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import data_access.SceneTerrainMapper;
 import entity.Obstacle;
 import entity.Scene;
@@ -8,12 +14,6 @@ import interface_adapter.simulation.CameraPose;
 import interface_adapter.simulation.ScenePresenter;
 import interface_adapter.simulation.SimulationState;
 import interface_adapter.simulation.SimulationViewModel;
-import org.junit.jupiter.api.Test;
-import use_case.scene.SceneViewData;
-
-import javax.swing.JComponent;
-import javax.swing.KeyStroke;
-import javax.swing.SwingUtilities;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.InputEvent;
@@ -22,12 +22,11 @@ import java.awt.event.MouseWheelEvent;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import org.junit.jupiter.api.Test;
+import use_case.scene.SceneViewData;
 
 class CameraTest {
     private static final double TOLERANCE = 1e-9;
@@ -64,7 +63,8 @@ class CameraTest {
     void swingOrbitGesturesUpdateTheCameraAndRedrawPitchChanges() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             Terrain terrain = new Terrain("Flat terrain", 1, new double[3][3]);
-            SceneViewData scene = SceneViewData.from(new Scene(terrain), new SceneTerrainMapper().toHeightGrid(terrain));
+            SceneViewData scene = SceneViewData.from(new Scene(terrain),
+                    new SceneTerrainMapper().toHeightGrid(terrain));
             SimulationViewModel model = new SimulationViewModel(SimulationState.from(scene, ""));
             TerrainView3D canvas = new TerrainView3D(new ScenePresenter(model));
             canvas.setSize(300, 240);
@@ -75,32 +75,35 @@ class CameraTest {
             CameraPose side = model.getCamera();
             assertEquals(start.yaw - 0.2, side.yaw, TOLERANCE);
             assertEquals(start.pitch, side.pitch, TOLERANCE);
-            int[] beforePitch = pixels(canvas);
+            final int[] beforePitch = pixels(canvas);
 
             drag(canvas, MouseEvent.BUTTON2, 0, 0, 20);
             assertEquals(side.yaw, model.getCamera().yaw, TOLERANCE);
             assertEquals(start.pitch + 0.2, model.getCamera().pitch, TOLERANCE);
-            assertFalse(Arrays.equals(beforePitch, pixels(canvas)), "Vertical drag redraws the projected plane");
+            assertFalse(Arrays.equals(beforePitch, pixels(canvas)),
+                    "Vertical drag redraws the projected plane");
 
             drag(canvas, MouseEvent.BUTTON1, InputEvent.ALT_DOWN_MASK, -20, -20);
             assertEquals(start.yaw, model.getCamera().yaw, TOLERANCE);
             assertEquals(start.pitch, model.getCamera().pitch, TOLERANCE);
 
             drag(canvas, MouseEvent.BUTTON1, 0, 20, 20);
-            assertEquals(start.yaw - 0.2, model.getCamera().yaw, TOLERANCE, "plain left-drag orbits");
+            assertEquals(start.yaw - 0.2, model.getCamera().yaw, TOLERANCE,
+                    "plain left-drag orbits");
             assertEquals(start.pitch + 0.2, model.getCamera().pitch, TOLERANCE);
             drag(canvas, MouseEvent.BUTTON1, 0, -20, -20);
             assertEquals(start.yaw, model.getCamera().yaw, TOLERANCE);
             assertEquals(start.pitch, model.getCamera().pitch, TOLERANCE);
 
-            CameraPose released = model.getCamera();
+            final CameraPose released = model.getCamera();
             mouse(canvas, MouseEvent.MOUSE_DRAGGED, MouseEvent.NOBUTTON, 0, 50, 60);
             drag(canvas, MouseEvent.BUTTON1, InputEvent.CTRL_DOWN_MASK, 20, 20);
             drag(canvas, MouseEvent.BUTTON3, 0, 20, 20);
             drag(canvas, MouseEvent.BUTTON2, InputEvent.SHIFT_DOWN_MASK, 20, 20);
             assertSame(released, model.getCamera());
             for (char key : "wasdqeWASDQE".toCharArray()) {
-                assertNull(canvas.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(KeyStroke.getKeyStroke(key)));
+                assertNull(canvas.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                        .get(KeyStroke.getKeyStroke(key)));
             }
         });
     }
@@ -113,15 +116,15 @@ class CameraTest {
         });
     }
 
-    private static void checkWheelZoom(boolean macOS, double zoomInRotation) {
+    private static void checkWheelZoom(boolean onMac, double zoomInRotation) {
         Terrain terrain = new Terrain("Plane", 1, new double[3][3]);
         SimulationState state = SimulationState.from(SceneViewData.from(new Scene(terrain)), "");
         SimulationViewModel model = new SimulationViewModel(state);
-        TerrainView3D canvas = new TerrainView3D(new ScenePresenter(model), macOS);
+        TerrainView3D canvas = new TerrainView3D(new ScenePresenter(model), onMac);
         canvas.setSize(300, 240);
         model.setListener(canvas::display);
         CameraPose initial = model.getCamera();
-        Rectangle originalBounds = terrainBounds(canvas);
+        final Rectangle originalBounds = terrainBounds(canvas);
 
         wheel(canvas, zoomInRotation);
         CameraPose closer = model.getCamera();
@@ -184,7 +187,8 @@ class CameraTest {
         mouse(canvas, MouseEvent.MOUSE_RELEASED, button, modifiers, 40 + dx, 40 + dy);
     }
 
-    private static void mouse(TerrainView3D canvas, int type, int button, int modifiers, int x, int y) {
+    private static void mouse(TerrainView3D canvas, int type, int button, int modifiers,
+            int x, int y) {
         canvas.dispatchEvent(new MouseEvent(canvas, type, 0L, modifiers, x, y, 0, false, button));
     }
 
@@ -204,7 +208,8 @@ class CameraTest {
     void buildingsAndTreesAreDrawn() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             int[] empty = render(List.of());
-            int[] building = render(List.of(new Obstacle(Obstacle.Kind.BUILDING, 10, 10, 4, 4, 0, 8)));
+            int[] building =
+                    render(List.of(new Obstacle(Obstacle.Kind.BUILDING, 10, 10, 4, 4, 0, 8)));
             int[] tree = render(List.of(new Obstacle(Obstacle.Kind.TREE, 10, 10, 4, 4, 0, 8)));
             assertTrue(changed(empty, building) > 500, "the building covers part of the view");
             assertTrue(changed(empty, tree) > 200, "the tree covers part of the view");
